@@ -1,0 +1,43 @@
+:root {
+  box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+}
+
+/* --- ADD THIS NEW STYLE FOR THE BACK BUTTON --- */
+.page-back-button {
+  background: #e3ebff;
+  border: none;
+  color: #4b6cb7;
+  font-weight: bold;
+
+  /* Make it a circle */
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+
+  /* Center the arrow */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+
+  cursor: pointer;
+  margin-bottom: 1.5rem;
+  align-self: flex-start;
+  /* Positions it to the left */
+  margin-left: 1vw;
+  margin-top: 15vh;
+  /* Pushes it down from the fixed header */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}

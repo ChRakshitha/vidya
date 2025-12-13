@@ -1,0 +1,33 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+.npm/
+
+# Project specific
+temp_data/
+storage/
+output.txt
+client/node_modules/
+client/dist/
+
+# Question Papers & Textbooks (local only)
+QuestionPapers/
+Textbooks/
