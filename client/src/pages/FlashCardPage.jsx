@@ -157,7 +157,7 @@ function FlashCardPage() {
           )}
 
           {view === 'display_cards' && cards.length > 0 && (
-            <motion.div key="cards" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center',width:'100%' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <motion.div key="cards" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <div className="flashcard-viewer">
                 <button className="nav-arrow" onClick={handlePrevCard} disabled={currentCardIndex === 0}>←</button>
 
@@ -176,7 +176,7 @@ function FlashCardPage() {
                     {/* Back Face (Answer) */}
                     <div className="card-face card-face-back">
                       <div className="card-topic">Answer</div>
-                       <div className="card-content">
+                      <div className="card-content">
                         <ReactMarkdown>{cards[currentCardIndex].answer}</ReactMarkdown>
                       </div>
                     </div>

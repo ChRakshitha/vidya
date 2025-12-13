@@ -7,14 +7,27 @@ import Header from '../components/Header';
 function HomePage() {
   const [selectedSubject, setSelectedSubject] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState(''); // <-- New state for error
   const navigate = useNavigate();
 
-  const subjects = ["Operating Systems"];
+  const subjects = ["Operating Systems", "Algorithms", "Data Structures"];
 
   const handleSubjectSelect = (subject) => {
-    setSelectedSubject(subject);
+    console.log("handleSubjectSelect called with:", subject);
+
+    // Close dropdown first
     setIsDropdownOpen(false);
+
+    if (subject !== "Operating Systems") {
+      setErrorMessage(`${subject} is not available for now. Please select Operating Systems.`); // Show error
+      return;
+    }
+
+    // Clear error if valid
+    setErrorMessage('');
+    setSelectedSubject(subject);
   };
+
 
   const handleStartStudying = () => {
     navigate("/study-options", { state: { subject: selectedSubject } });
@@ -41,7 +54,7 @@ function HomePage() {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.8 }}
       >
-        <h1 className="welcome-title">Welcome to Prepify</h1>
+        <h1 className="welcome-title">Welcome to Vidya</h1>
         <p className="instruction-text">Select a subject to begin your learning journey</p>
 
         <div className="input-container">
@@ -63,6 +76,9 @@ function HomePage() {
             )}
           </motion.div>
         </div>
+
+        {/* Display error message */}
+        {errorMessage && <p className="error-message">{errorMessage}</p>}
 
         {selectedSubject && (
           <motion.div className="selected-display" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>

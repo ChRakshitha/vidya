@@ -10,12 +10,12 @@ Students currently resort to manually cross-referencing hundreds of PDF pages fr
 *   **Time-consuming:** Ctrl+F is inefficient across 10 different files.
 *   **Fragmented:** There is no link between "Question 3 in 2022 Paper" and "Page 45 in the Textbook".
 
-## The Solution: Prepify (Dynamic RAG Engine)
-Prepify transforms from a static subject tutor into a **dynamic, user-defined study engine**.
+## The Solution: Vidya (Dynamic RAG Engine)
+Vidya transforms from a static subject tutor into a **dynamic, user-defined study engine**.
 
-Instead of pre-training the model on a single subject (like Operating Systems), Prepify hands the control to the student. The workflow is inverted:
+Instead of pre-training the model on a single subject (like Operating Systems), Vidya hands the control to the student. The workflow is inverted:
 1.  **Input:** The student uploads their specific "exam syllabus" bundle—a set of PDFs containing textbooks, class notes, and past question papers.
-2.  **Processing:** Prepify instantly builds a transient knowledge base from these specific documents.
+2.  **Processing:** Vidya instantly builds a transient knowledge base from these specific documents.
 3.  **Output:** A dedicated AI Tutor ("Professor StudyBuddy") is instantiated *for that specific context*.
 
 ### Key Capabilities

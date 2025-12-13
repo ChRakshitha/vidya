@@ -22,8 +22,8 @@ function Header({ subject }) {
         onClick={() => navigate('/home')}
         style={{ cursor: 'pointer' }}
       >
-        <img src={logoImage} alt="Prepify Logo" className="logo-image" />
-        <h3 className="logo-text">Prepify</h3>
+        <img src={logoImage} alt="Vidya Logo" className="logo-image" />
+        <h3 className="logo-text">Vidya</h3>
       </motion.div>
 
       {subject && (

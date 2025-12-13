@@ -29,20 +29,20 @@ if not gemini_api_key:
     raise ValueError("Missing GEMINI_API_KEY environment variable")
 
 # --- File Paths ---
-# TEXTBOOKS_PATH = r"C:\Users\chandu\OneDrive\Documents\Hackathon\Prepify\Textbooks"
-# QUESTION_PAPERS_PATH = r"C:\Users\chandu\OneDrive\Documents\Hackathon\Prepify\QuestionPapers"
+# TEXTBOOKS_PATH = r"C:\Users\chandu\OneDrive\Documents\Hackathon\Vidya\Textbooks"
+# QUESTION_PAPERS_PATH = r"C:\Users\chandu\OneDrive\Documents\Hackathon\Vidya\QuestionPapers"
 STORAGE_PATH = "./storage"
 
 # --- FastAPI App Initialization ---
 app = FastAPI(
-    title="Prepify RAG API",
-    description="API for Prepify's chat and flashcard features.",
+    title="Vidya RAG API",
+    description="API for Vidya's chat and flashcard features.",
     version="1.1.0",
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173","https://prepify-frontend-fxoc.onrender.com"],
+    allow_origins=["http://localhost:5173","https://Vidya-frontend-fxoc.onrender.com"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

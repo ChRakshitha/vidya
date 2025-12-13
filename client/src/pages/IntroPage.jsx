@@ -19,9 +19,9 @@ function Intro() {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.5 }}
         >
-          {/* Add the image and styled text here */ }
-          <img src={logoImage} alt="Prepify Logo" className="logo-image" />
-          <h3 className="logo-text">Prepify</h3>
+          {/* Add the image and styled text here */}
+          <img src={logoImage} alt="Vidya Logo" className="logo-image" />
+          <h3 className="logo-text">Vidya</h3>
         </motion.div>
       </div>
 
@@ -31,7 +31,7 @@ function Intro() {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.8 }}
       >
-        <h1 className="hero-title">Master Your Exams with Prepify</h1>
+        <h1 className="hero-title">Master Your Exams with Vidya</h1>
         <p className="hero-subtitle">The smart way to prepare for your Exams</p>
       </motion.div>
 
@@ -42,7 +42,7 @@ function Intro() {
         transition={{ delay: 0.4, duration: 0.8 }}
       >
         <div className="card-content">
-          <h3>Why Choose Prepify?</h3>
+          <h3>Why Choose Vidya?</h3>
           <ul className="features-list">
             <li>📚 Syllabus</li>
             <li>🏃‍♂️ One Day Marathon</li>
@@ -67,7 +67,7 @@ function Intro() {
         >
           Get Started Now
         </motion.button>
-        <p className="cta-text">Join thousands of students acing their exams</p>
+        {/* <p className="cta-text">Join thousands of students acing their exams</p> */}
       </motion.div>
     </div>
   );

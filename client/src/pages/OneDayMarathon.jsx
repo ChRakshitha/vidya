@@ -42,10 +42,10 @@ function OneDayMarathon() {
     });
     const totalPages = doc.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
-        doc.setPage(i); doc.setFontSize(10);
-        doc.text(`Page ${i} of ${totalPages}`, doc.internal.pageSize.width - margin, pageHeight - 10, { align: 'right' });
+      doc.setPage(i); doc.setFontSize(10);
+      doc.text(`Page ${i} of ${totalPages}`, doc.internal.pageSize.width - margin, pageHeight - 10, { align: 'right' });
     }
-    doc.save(`Prepify_${subject}_Marathon_Q&A.pdf`);
+    doc.save(`Vidya_${subject}_Marathon_Q&A.pdf`);
   };
 
   const renderAnswer = (answer) => answer.split('\n').map((paragraph, index) => {
