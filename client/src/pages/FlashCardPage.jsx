@@ -5,10 +5,13 @@ import ReactMarkdown from 'react-markdown';
 import './FlashCardPage.css';
 import Header from '../components/Header';
 import NavigationBar from '../components/NavigationBar';
+import marathonCache from '../data/marathon_cache.json';
+
 function FlashCardPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { subject } = location.state || {};
+  const { top_topics } = marathonCache;
 
   const [view, setView] = useState('topic_input');
   const [topicInput, setTopicInput] = useState('');
@@ -17,6 +20,7 @@ function FlashCardPage() {
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [error, setError] = useState(null);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const generateCardsFromAPI = async (topic, existing = []) => {
     if (!subject) {
@@ -139,22 +143,50 @@ function FlashCardPage() {
               exit={{ opacity: 0, y: -20 }}
             >
               <h2>Flashcard Generator</h2>
-              <p>Enter a topic from <strong>{subject || 'your subject'}</strong>.</p>
+              <p>Select a topic from <strong>{subject || 'your subject'}</strong>.</p>
 
               {error && <div className="error-message">{error}</div>}
 
               <form onSubmit={handleTopicSubmit} className="topic-form">
-                <input
-                  type="text"
-                  className="topic-input"
-                  value={topicInput}
-                  onChange={(e) => {
-                    setTopicInput(e.target.value);
-                    if (error) setError(null);
-                  }}
-                  placeholder="Enter a topic"
-                  autoFocus
-                />
+                {/* Dropdown for topic selection */}
+                <div className="subject-select">
+                  <div
+                    className="selected-subject"
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                  >
+                    {topicInput || "Choose a topic"}
+                    <motion.span
+                      animate={{ rotate: isDropdownOpen ? 180 : 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      ▼
+                    </motion.span>
+                  </div>
+                  {isDropdownOpen && (
+                    <motion.div
+                      className="subject-dropdown"
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      {top_topics.map((item, index) => (
+                        <div
+                          key={index}
+                          className="subject-option"
+                          onClick={() => {
+                            setTopicInput(item.topic);
+                            setIsDropdownOpen(false);
+                            if (error) setError(null);
+                          }}
+                        >
+                          <span style={{ textTransform: 'capitalize' }}>{item.topic}</span>
+                          <span style={{ fontSize: '0.8rem', color: '#7f8c8d', marginLeft: '8px' }}>({item.frequency}x)</span>
+                        </div>
+                      ))}
+                    </motion.div>
+                  )}
+                </div>
+
                 <motion.button
                   type="submit"
                   className="generate-button"
