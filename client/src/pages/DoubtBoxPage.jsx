@@ -10,41 +10,93 @@ function DoubtBoxPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { subject } = location.state || { subject: "General" };
-  const storageKey = `chatHistory_${subject.replace(/\s+/g, '_')}`;
+  const historyKey = `chatHistory_${subject.replace(/\s+/g, '_')}`;
 
-  const getInitialMessages = () => {
+  const getSavedSessions = () => {
     try {
-      // CHANGE 1: Switched from localStorage to sessionStorage
-      const savedMessages = sessionStorage.getItem(storageKey);
-      if (savedMessages) {
-        return JSON.parse(savedMessages);
-      }
+      const saved = localStorage.getItem(historyKey);
+      if (saved) return JSON.parse(saved);
     } catch (error) {
-      console.error("Failed to parse chat history from sessionStorage", error);
+      console.error("Failed to parse chat history", error);
     }
-    return [{ id: 1, text: `Hello! I'm Professor StudyBuddy, your AI assistant for ${subject}. Ask me any question.`, sender: 'bot' }];
+    return [];
   };
 
-  const [messages, setMessages] = useState(getInitialMessages);
+  const [chatSessions, setChatSessions] = useState(getSavedSessions);
+  const [currentSessionId, setCurrentSessionId] = useState(null);
+  const [messages, setMessages] = useState([
+    { id: 1, text: `Hello! I'm your AI tutor for **${subject}**. How can I help you today?`, sender: 'bot', timestamp: new Date().toISOString() }
+  ]);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [copiedId, setCopiedId] = useState(null);
   const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const scrollToBottom = () => {
+      if (messagesContainerRef.current) {
+        messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+      }
+    };
+    const timeoutId = setTimeout(scrollToBottom, 100);
+    return () => clearTimeout(timeoutId);
   }, [messages, isTyping]);
 
   useEffect(() => {
-    try {
-      if (messages.length > 1) {
-        // CHANGE 2: Switched from localStorage to sessionStorage
-        sessionStorage.setItem(storageKey, JSON.stringify(messages));
-      }
-    } catch (error) {
-      console.error("Failed to save chat history to sessionStorage", error);
+    if (currentSessionId && messages.length > 1) {
+      setChatSessions(prev => {
+        const updated = prev.map(session =>
+          session.id === currentSessionId
+            ? { ...session, messages, updatedAt: new Date().toISOString() }
+            : session
+        );
+        localStorage.setItem(historyKey, JSON.stringify(updated));
+        return updated;
+      });
     }
-  }, [messages, storageKey]);
+  }, [messages, currentSessionId, historyKey]);
 
+  const startNewChat = () => {
+    if (messages.length > 1 && !currentSessionId) {
+      const newSession = {
+        id: Date.now(),
+        title: messages.find(m => m.sender === 'user')?.text.slice(0, 40) || 'New Chat',
+        messages: messages,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      const updatedSessions = [newSession, ...chatSessions];
+      setChatSessions(updatedSessions);
+      localStorage.setItem(historyKey, JSON.stringify(updatedSessions));
+    }
+    setCurrentSessionId(null);
+    setMessages([
+      { id: 1, text: `Hello! I'm your AI tutor for **${subject}**. How can I help you today?`, sender: 'bot', timestamp: new Date().toISOString() }
+    ]);
+    setShowHistory(false);
+  };
+
+  const loadSession = (session) => {
+    setCurrentSessionId(session.id);
+    setMessages(session.messages);
+    setShowHistory(false);
+  };
+
+  const deleteSession = (sessionId, e) => {
+    e.stopPropagation();
+    const updated = chatSessions.filter(s => s.id !== sessionId);
+    setChatSessions(updated);
+    localStorage.setItem(historyKey, JSON.stringify(updated));
+    if (currentSessionId === sessionId) startNewChat();
+  };
+
+  const copyToClipboard = (text, id) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   const handleSendMessage = async (e) => {
     e.preventDefault();
@@ -54,7 +106,22 @@ function DoubtBoxPage() {
       id: Date.now(),
       text: inputValue,
       sender: 'user',
+      timestamp: new Date().toISOString()
     };
+
+    if (!currentSessionId && messages.length === 1) {
+      const newSessionId = Date.now();
+      const newSession = {
+        id: newSessionId,
+        title: inputValue.slice(0, 40),
+        messages: [...messages, newUserMessage],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      setChatSessions(prev => [newSession, ...prev]);
+      localStorage.setItem(historyKey, JSON.stringify([newSession, ...chatSessions]));
+      setCurrentSessionId(newSessionId);
+    }
 
     setMessages(prev => [...prev, newUserMessage]);
     const currentInput = inputValue;
@@ -65,64 +132,153 @@ function DoubtBoxPage() {
       const response = await fetch('http://localhost:8000/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subject: subject, query: currentInput }),
+        body: JSON.stringify({ subject, query: currentInput }),
       });
 
-      if (!response.ok) {
-        throw new Error(`Network response was not ok: ${response.statusText}`);
-      }
+      if (!response.ok) throw new Error(`Network error: ${response.statusText}`);
 
       const data = await response.json();
-      const botResponse = {
+      setMessages(prev => [...prev, {
         id: Date.now() + 1,
         text: data.response,
         sender: 'bot',
-      };
-      setMessages(prev => [...prev, botResponse]);
+        timestamp: new Date().toISOString()
+      }]);
     } catch (error) {
-      console.error("Failed to fetch chat response:", error);
-      const errorResponse = {
+      console.error("Chat error:", error);
+      setMessages(prev => [...prev, {
         id: Date.now() + 1,
-        text: "Sorry, I'm having trouble connecting. Please check my server or try again in a moment.",
+        text: "Sorry, I'm having trouble connecting. Please try again.",
         sender: 'bot',
-      };
-      setMessages(prev => [...prev, errorResponse]);
+        timestamp: new Date().toISOString()
+      }]);
     } finally {
       setIsTyping(false);
     }
   };
 
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  };
+
+  const formatTime = (dateString) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  };
+
   return (
     <div className="doubtbox-page-container">
       <Header subject={subject} />
-
-      {/* Navigation Bar with only back button */}
       <NavigationBar showBackButton={true} showChatButton={false} />
-      <div className="chat-interface">
-        <div className="messages-container">
-          <AnimatePresence>
-            {messages.map((msg) => (
-              <motion.div key={msg.id} className={`message-bubble ${msg.sender}`} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} layout>
-                <ReactMarkdown>{msg.text}</ReactMarkdown>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-          {isTyping && (
-            <motion.div className="message-bubble bot typing-indicator" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>Typing...</motion.div>
-          )}
-          <div ref={messagesEndRef} />
+
+      <div className="chat-wrapper">
+        {/* History Sidebar */}
+        <div className={`history-sidebar ${showHistory ? 'open' : ''}`}>
+          <div className="history-header">
+            <h3>💬 Chat History</h3>
+            <button className="new-chat-btn" onClick={startNewChat}>
+              <span>+</span> New Chat
+            </button>
+          </div>
+          <div className="history-list">
+            {chatSessions.length === 0 ? (
+              <p className="no-history">No previous chats</p>
+            ) : (
+              chatSessions.map(session => (
+                <motion.div
+                  key={session.id}
+                  className={`history-item ${currentSessionId === session.id ? 'active' : ''}`}
+                  onClick={() => loadSession(session)}
+                  whileHover={{ x: 4 }}
+                >
+                  <div className="history-item-content">
+                    <span className="history-title">{session.title}</span>
+                    <span className="history-date">{formatDate(session.createdAt)}</span>
+                  </div>
+                  <button className="delete-btn" onClick={(e) => deleteSession(session.id, e)}>×</button>
+                </motion.div>
+              ))
+            )}
+          </div>
         </div>
-        <form className="chat-input-form" onSubmit={handleSendMessage}>
-          <input
-            type="text"
-            className="chat-input"
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            placeholder={`Ask about ${subject}...`}
-            autoFocus
-          />
-          <motion.button type="submit" className="send-button" disabled={!inputValue.trim() || isTyping} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>Send</motion.button>
-        </form>
+
+        {/* Main Chat Area */}
+        <div className="chat-main">
+          <button className="toggle-history-btn" onClick={() => setShowHistory(!showHistory)}>
+            {showHistory ? '✕' : '☰'} History
+          </button>
+
+          <div className="chat-interface">
+            <div className="messages-container" ref={messagesContainerRef}>
+              <AnimatePresence>
+                {messages.map((msg) => (
+                  <motion.div
+                    key={msg.id}
+                    className={`message-wrapper ${msg.sender}`}
+                    initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    layout
+                  >
+                    <div className={`message-bubble ${msg.sender}`}>
+                      <ReactMarkdown>{msg.text}</ReactMarkdown>
+                      {msg.sender === 'bot' && msg.id !== 1 && (
+                        <button
+                          className={`copy-btn ${copiedId === msg.id ? 'copied' : ''}`}
+                          onClick={() => copyToClipboard(msg.text, msg.id)}
+                          title="Copy answer"
+                        >
+                          {copiedId === msg.id ? '✓ Copied' : '📋 Copy'}
+                        </button>
+                      )}
+                    </div>
+                    <span className="message-time">{formatTime(msg.timestamp)}</span>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+
+              {isTyping && (
+                <motion.div
+                  className="message-wrapper bot"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
+                  <div className="message-bubble bot typing-indicator">
+                    <div className="typing-dots">
+                      <span></span>
+                      <span></span>
+                      <span></span>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+
+            <form className="chat-input-form" onSubmit={handleSendMessage}>
+              <input
+                type="text"
+                className="chat-input"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder={`Ask about ${subject}...`}
+                autoFocus
+              />
+              <motion.button
+                type="submit"
+                className="send-button"
+                disabled={!inputValue.trim() || isTyping}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <span>Send</span>
+                <span className="send-icon">→</span>
+              </motion.button>
+            </form>
+          </div>
+        </div>
       </div>
     </div>
   );

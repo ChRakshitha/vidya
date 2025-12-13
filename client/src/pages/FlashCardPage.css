@@ -9,8 +9,8 @@
   font-family: 'Segoe UI', 'Roboto', sans-serif;
   padding: 1rem;
   padding-top: 180px;
-  /* Space for Header + NavigationBar */
   box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .flashcard-content-area {

@@ -1,177 +1,309 @@
-/* IntroPage.css */
+/* IntroPage.css - Premium Landing Page */
 .intro-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
-    min-width: 100vw;
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3d4ff 100%);
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  width: 100vw;
+  max-width: 100%;
+  background: linear-gradient(135deg, #f0f4ff 0%, #e8eeff 50%, #dde5ff 100%);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  overflow-x: hidden;
+  position: relative;
+  padding-bottom: 3rem;
 }
 
+/* Animated Background Shapes */
+.bg-shapes {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-shape {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.4;
+}
+
+.bg-shape-1 {
+  width: 400px;
+  height: 400px;
+  background: linear-gradient(135deg, #4b6cb7, #6b8dd6);
+  top: -100px;
+  right: -100px;
+}
+
+.bg-shape-2 {
+  width: 300px;
+  height: 300px;
+  background: linear-gradient(135deg, #1d976c, #93f9b9);
+  bottom: 10%;
+  left: -100px;
+}
+
+.bg-shape-3 {
+  width: 250px;
+  height: 250px;
+  background: linear-gradient(135deg, #182848, #4b6cb7);
+  top: 40%;
+  right: 5%;
+}
+
+/* Header */
 .app-name {
-    position: fixed;
-    top: 0;
-    height: 10vh;
-    width: 100vw;
-    background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
-    padding: 10px 20px;
-    border-radius: 0 0 1rem 1rem;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    z-index: 1000;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
+  position: fixed;
+  top: 0;
+  height: 70px;
+  width: 100vw;
+  background: linear-gradient(90deg, #182848 0%, #4b6cb7 100%);
+  padding: 0 20px;
+  border-radius: 0 0 1.5rem 1.5rem;
+  box-shadow: 0 4px 30px rgba(24, 40, 72, 0.3);
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
 }
 
-/* --- NEW LOGO STYLES FOR INTRO PAGE --- */
 .brand-box {
   display: flex;
   align-items: center;
-  /* REMOVED all properties that created the white box */
-  background: none;
-  padding: 0;
-  box-shadow: none;
-  border-radius: 0;
   margin-left: 20px;
 }
 
-/* Re-using the same class names for consistency */
 .logo-image {
-  height: 50px;
-  margin-right: 10px;
+  height: 45px;
+  margin-right: 12px;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.2));
 }
 
 .logo-text {
   font-family: 'Poppins', 'Segoe UI', sans-serif;
-  font-weight: 600;
-  font-size: 2.2rem;
+  font-weight: 700;
+  font-size: 1.8rem;
   margin: 0;
-  color: #d1c4e9; /* Light purple from the brain */
-  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+  color: white;
+  letter-spacing: -0.5px;
 }
 
+/* Hero Section */
 .hero-section {
+  position: relative;
+  z-index: 1;
   text-align: center;
-  margin-top: 15vh;
-  margin-bottom: 5vh;
+  margin-top: 120px;
   padding: 0 20px;
+  max-width: 700px;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, rgba(75, 108, 183, 0.15), rgba(29, 151, 108, 0.15));
+  color: #4b6cb7;
+  padding: 0.5rem 1.25rem;
+  border-radius: 50px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(75, 108, 183, 0.2);
 }
 
 .hero-title {
-  font-size: 2.5rem;
-  color: #2c3e50;
-  margin-bottom: 1rem;
-  background: linear-gradient(90deg, #4b6cb7, #182848);
+  font-size: 3rem;
+  font-weight: 800;
+  color: #182848;
+  margin: 0 0 1rem 0;
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+
+.hero-title-accent {
+  background: linear-gradient(135deg, #4b6cb7, #1d976c);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .hero-subtitle {
-  font-size: 1.2rem;
-  color: #7f8c8d;
-  font-weight: 500;
+  font-size: 1.15rem;
+  color: #5a6b85;
+  margin: 0;
+  line-height: 1.6;
 }
 
-.flash-card {
-    height: auto;
-    min-height: 30vh;
-    width: 85vw;
-    max-width: 800px;
-    background: white;
-    margin: 2vh auto;
-    border-radius: 1.5rem;
-    padding: 2rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    text-align: center;
-}
-
-.card-content h3 {
-  color: #2c3e50;
-  font-size: 1.8rem;
-  margin-bottom: 1.5rem;
-}
-
-.features-list {
-  list-style: none;
-  padding: 0;
-  text-align: left;
-  font-size: 1.1rem;
-  color: #34495e;
-}
-
-.features-list li {
-  margin-bottom: 0.8rem;
-  padding-left: 1.5rem;
+/* Stats Row */
+.stats-row {
   position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 2rem;
+  margin: 2.5rem 0;
+  padding: 1.25rem 2rem;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.8);
 }
 
-.features-list li:before {
-  content: "•";
-  color: #4b6cb7;
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.stat-value {
   font-size: 1.5rem;
-  position: absolute;
-  left: 0;
-  top: -3px;
+  font-weight: 800;
+  color: #182848;
 }
 
-.button-section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: auto;
-    width: 100%;
-    padding: 2rem 0;
-    margin-bottom: 2rem;
+.stat-label {
+  font-size: 0.8rem;
+  color: #6b7c93;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Features Grid */
+.features-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  width: 90%;
+  max-width: 600px;
+  margin: 1rem 0 2rem 0;
+}
+
+.feature-card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  padding: 1.5rem;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  transition: all 0.3s ease;
+  cursor: default;
+}
+
+.feature-icon {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: 0.75rem;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+}
+
+.feature-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #182848;
+  margin: 0 0 0.5rem 0;
+}
+
+.feature-desc {
+  font-size: 0.85rem;
+  color: #6b7c93;
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* CTA Section */
+.cta-section {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1rem;
 }
 
 .start-button {
-  background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+  background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
   color: white;
   border: none;
   padding: 1rem 2.5rem;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   border-radius: 50px;
   cursor: pointer;
-  font-weight: bold;
-  box-shadow: 0 4px 15px rgba(75, 108, 183, 0.4);
+  font-weight: 700;
+  box-shadow: 0 8px 30px rgba(75, 108, 183, 0.4);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   transition: all 0.3s ease;
-  margin-bottom: 1rem;
 }
 
-.cta-text {
-  color: #7f8c8d;
-  font-size: 0.9rem;
-  margin-top: 0.5rem;
+.button-arrow {
+  font-size: 1.3rem;
+  transition: transform 0.3s ease;
 }
 
-/* Responsive adjustments */
+.start-button:hover .button-arrow {
+  transform: translateX(5px);
+}
+
+.cta-subtext {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: #6b7c93;
+}
+
+/* Responsive */
 @media (max-width: 768px) {
   .hero-title {
-    font-size: 2rem;
+    font-size: 2.2rem;
   }
 
   .hero-subtitle {
     font-size: 1rem;
   }
 
-  .flash-card {
-    width: 90vw;
-    padding: 1.5rem;
+  .features-grid {
+    grid-template-columns: 1fr;
+    max-width: 350px;
   }
 
-  .features-list {
-    font-size: 1rem;
+  .stats-row {
+    gap: 1.5rem;
+    padding: 1rem 1.5rem;
   }
 
-  .logo-image {
-    height: 40px;
+  .stat-value {
+    font-size: 1.25rem;
+  }
+
+  .bg-shape-1,
+  .bg-shape-2,
+  .bg-shape-3 {
+    opacity: 0.25;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-section {
+    margin-top: 100px;
+  }
+
+  .hero-title {
+    font-size: 1.8rem;
   }
 
   .logo-text {
-    font-size: 1.8rem;
+    font-size: 1.5rem;
+  }
+
+  .logo-image {
+    height: 35px;
   }
 }

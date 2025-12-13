@@ -4,11 +4,13 @@
   align-items: center;
   min-height: 100vh;
   min-width: 100vw;
+  max-width: 100%;
   background: linear-gradient(135deg, #f5f7fa 0%, #e3ebff 100%);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   padding-bottom: 2rem;
   padding-top: 180px;
-  /* Space for Header + NavigationBar */
+  overflow-x: hidden;
+  box-sizing: border-box;
 }
 
 .nav-bar {
