@@ -8,12 +8,15 @@
   background: linear-gradient(135deg, #f5f7fa 0%, #e3ebff 100%);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   padding-bottom: 2rem;
+  padding-top: 180px;
+  /* Space for Header + NavigationBar */
   overflow-x: hidden;
 }
 
 .study-options-header {
   text-align: center;
-  margin-top: 0; /* Changed from 15vh */
+  margin-top: 0;
+  /* Changed from 15vh */
   margin-bottom: 5vh;
   width: 90%;
   max-width: 800px;
@@ -88,22 +91,63 @@
 }
 
 @media (max-width: 1200px) {
-  .options-row { gap: 1.5rem; }
-  .option-card { width: 220px; height: 280px; }
+  .options-row {
+    gap: 1.5rem;
+  }
+
+  .option-card {
+    width: 220px;
+    height: 280px;
+  }
 }
+
 @media (max-width: 992px) {
-  .options-row { flex-wrap: wrap; }
-  .option-card { width: calc(50% - 2rem); max-width: 280px; }
+  .options-row {
+    flex-wrap: wrap;
+  }
+
+  .option-card {
+    width: calc(50% - 2rem);
+    max-width: 280px;
+  }
 }
+
 @media (max-width: 768px) {
-  .study-options-header h1 { font-size: 1.8rem; }
-  .study-options-header p { font-size: 1rem; }
-  .options-row { gap: 1rem; }
-  .option-card { width: 100%; max-width: 300px; height: 250px; padding: 1.5rem 1rem; }
-  .option-icon { font-size: 3rem; margin-bottom: 1rem; }
-  .option-card h3 { font-size: 1.3rem; }
-  .option-description { font-size: 0.9rem; }
+  .study-options-header h1 {
+    font-size: 1.8rem;
+  }
+
+  .study-options-header p {
+    font-size: 1rem;
+  }
+
+  .options-row {
+    gap: 1rem;
+  }
+
+  .option-card {
+    width: 100%;
+    max-width: 300px;
+    height: 250px;
+    padding: 1.5rem 1rem;
+  }
+
+  .option-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .option-card h3 {
+    font-size: 1.3rem;
+  }
+
+  .option-description {
+    font-size: 0.9rem;
+  }
 }
+
 @media (max-width: 480px) {
-  .option-card { height: 220px; }
+  .option-card {
+    height: 220px;
+  }
 }

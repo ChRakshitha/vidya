@@ -7,11 +7,14 @@
   background: linear-gradient(135deg, #f5f7fa 0%, #e3ebff 100%);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   padding-bottom: 2rem;
+  padding-top: 180px;
+  /* Space for Header + NavigationBar */
 }
 
 .marathon-header-section {
   text-align: center;
-  margin-top: 0; /* Changed from 15vh */
+  margin-top: 0;
+  /* Changed from 15vh */
   margin-bottom: 2rem;
   width: 90%;
   max-width: 800px;
@@ -49,16 +52,21 @@
   padding: 0.8rem 1.5rem;
   border-radius: 50px;
   font-weight: 600;
-  background: transparent; /* Unselected has no background */
-  color: #4b6cb7; /* Unselected text is blue */
+  background: transparent;
+  /* Unselected has no background */
+  color: #4b6cb7;
+  /* Unselected text is blue */
   cursor: pointer;
-  transition: all 0.3s ease; /* Smooth transition for color and background */
+  transition: all 0.3s ease;
+  /* Smooth transition for color and background */
 }
 
 .tab.active {
   /* This is the SELECTED state */
-  background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%); /* Selected has blue background */
-  color: white; /* Selected text is white */
+  background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+  /* Selected has blue background */
+  color: white;
+  /* Selected text is white */
   box-shadow: 0 4px 10px rgba(75, 108, 183, 0.3);
 }
 
@@ -224,13 +232,16 @@
   .marathon-title {
     font-size: 2rem;
   }
+
   .tab {
     padding: 0.6rem 1rem;
     font-size: 0.9rem;
   }
+
   .marathon-content-area {
     padding: 1.5rem;
   }
+
   .questions-header-container {
     justify-content: center;
   }

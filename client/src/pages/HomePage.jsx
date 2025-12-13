@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import './HomePage.css';
 import Header from '../components/Header';
+import NavigationBar from '../components/NavigationBar';
 
 function HomePage() {
   const [selectedSubject, setSelectedSubject] = useState('');
@@ -34,16 +35,8 @@ function HomePage() {
     <div className='home-container'>
       <Header />
 
-      <motion.button
-        className="page-back-button"
-        onClick={() => navigate('/')}
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        whileHover={{ scale: 1.1 }}
-      >
-        ←
-      </motion.button>
+      {/* Navigation Bar with only back button */}
+      <NavigationBar showBackButton={true} showChatButton={false} />
 
       <motion.div
         className="content-section"

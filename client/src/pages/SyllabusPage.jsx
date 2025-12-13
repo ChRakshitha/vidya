@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import './SyllabusPage.css';
 import { operatingSystemsSyllabus } from '../data/syllabusData';
 import Header from '../components/Header';
+import NavigationBar from '../components/NavigationBar';
 
 function SyllabusPage() {
   const location = useLocation();
@@ -40,27 +41,9 @@ function SyllabusPage() {
   return (
     <div className="syllabus-container">
       <Header subject={subject} />
-      <div className='nav-bar' >
-        <motion.button
-          className="page-back-button"
-          onClick={() => navigate('/study-options', { state: { subject } })}
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          whileHover={{ scale: 1.1 }}
-        >
-          ←
-        </motion.button>
 
-        <motion.button
-          className="doubtbox-btn"
-          onClick={() => navigate('/doubtbox')}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          Go to Chat
-        </motion.button>
-      </div>
+      {/* Navigation Bar with both buttons */}
+      <NavigationBar showBackButton={true} showChatButton={true} />
       <div className="syllabus-header">
         <h1>{syllabus.subject} Syllabus</h1>
         <p>Track your progress chapter by chapter</p>

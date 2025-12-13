@@ -125,7 +125,8 @@ function FlashCardPage() {
     <div className="flashcard-page-container">
       <Header subject={subject} />
 
-      <NavigationBar />
+      {/* Navigation Bar with both buttons */}
+      <NavigationBar showBackButton={true} showChatButton={true} />
 
       <div className="flashcard-content-area">
         <AnimatePresence mode="wait">

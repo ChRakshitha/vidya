@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import './DoubtBoxPage.css';
 import Header from '../components/Header';
+import NavigationBar from '../components/NavigationBar';
 
 function DoubtBoxPage() {
   const location = useLocation();
@@ -94,13 +95,9 @@ function DoubtBoxPage() {
   return (
     <div className="doubtbox-page-container">
       <Header subject={subject} />
-      <motion.button
-        className="page-back-button"
-        onClick={() => navigate('/study-options', { state: { subject } })}
-        whileHover={{ scale: 1.1 }}
-      >
-        ←
-      </motion.button>
+
+      {/* Navigation Bar with only back button */}
+      <NavigationBar showBackButton={true} showChatButton={false} />
       <div className="chat-interface">
         <div className="messages-container">
           <AnimatePresence>

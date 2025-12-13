@@ -59,7 +59,8 @@ function OneDayMarathon() {
     <div className="marathon-container">
       <Header subject={subject} />
 
-      <NavigationBar />
+      {/* Navigation Bar with both buttons */}
+      <NavigationBar showBackButton={true} showChatButton={true} />
 
       <div className="marathon-header-section">
         <h1 className="marathon-title">One Day Marathon: {subject}</h1>

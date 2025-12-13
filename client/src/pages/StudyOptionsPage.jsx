@@ -29,16 +29,8 @@ function StudyOptionsPage() {
     <div className="study-options-container">
       <Header subject={subject} />
 
-      <motion.button
-        className="page-back-button"
-        onClick={() => navigate('/home')}
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        whileHover={{ scale: 1.1 }}
-      >
-        ←
-      </motion.button>
+      {/* Navigation Bar with both buttons */}
+      <NavigationBar showBackButton={true} showChatButton={true} />
 
       <div className="study-options-header">
         <h1>Study Options for {subject}</h1>
