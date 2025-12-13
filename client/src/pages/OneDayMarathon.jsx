@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import jsPDF from 'jspdf';
 import './OneDayMarathon.css';
-import marathonData from '../data/marathon_cache.json';
+import marathonCache from '../data/marathon_cache.json';
 import Header from '../components/Header';
 import NavigationBar from '../components/NavigationBar';
 function OneDayMarathon() {
@@ -14,7 +14,9 @@ function OneDayMarathon() {
   const [activeTab, setActiveTab] = useState('topics');
   const [openQuestionIndex, setOpenQuestionIndex] = useState(null);
 
-  const { top_topics, top_questions } = marathonData;
+  // Get marathon data for the selected subject, default to Operating Systems
+  const subjectData = marathonCache[subject] || marathonCache["Operating Systems"];
+  const { top_topics, top_questions } = subjectData;
 
   const handleToggleQuestion = (index) => setOpenQuestionIndex(prev => prev === index ? null : index);
 

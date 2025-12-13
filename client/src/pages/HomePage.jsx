@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import './HomePage.css';
 import Header from '../components/Header';
 import NavigationBar from '../components/NavigationBar';
+import syllabusData from '../data/syllabusData';
 
 function HomePage() {
   const [selectedSubject, setSelectedSubject] = useState('');
@@ -11,7 +12,8 @@ function HomePage() {
   const [errorMessage, setErrorMessage] = useState('');
   const navigate = useNavigate();
 
-  const subjects = ["Operating Systems", "Algorithms", "Data Structures"];
+  // Get all available subjects from syllabusData
+  const subjects = Object.keys(syllabusData);
 
   const handleSubjectSelect = (subject) => {
     console.log("handleSubjectSelect called with:", subject);

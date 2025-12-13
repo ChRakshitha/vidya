@@ -11,7 +11,10 @@ function FlashCardPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { subject } = location.state || {};
-  const { top_topics } = marathonCache;
+
+  // Get data for the selected subject, default to Operating Systems
+  const subjectData = marathonCache[subject] || marathonCache["Operating Systems"];
+  const { top_topics } = subjectData;
 
   const [view, setView] = useState('topic_input');
   const [topicInput, setTopicInput] = useState('');

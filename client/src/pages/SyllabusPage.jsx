@@ -2,15 +2,17 @@ import { useState, useMemo, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import './SyllabusPage.css';
-import { operatingSystemsSyllabus } from '../data/syllabusData';
+import syllabusData from '../data/syllabusData';
 import Header from '../components/Header';
 import NavigationBar from '../components/NavigationBar';
 
 function SyllabusPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const syllabus = operatingSystemsSyllabus;
-  const subject = syllabus.subject;
+  const { subject } = location.state || {};
+
+  // Get the syllabus for the selected subject, default to Operating Systems
+  const syllabus = syllabusData[subject] || syllabusData["Operating Systems"];
 
   const [openUnits, setOpenUnits] = useState({});
   const [completedTopics, setCompletedTopics] = useState(() => {

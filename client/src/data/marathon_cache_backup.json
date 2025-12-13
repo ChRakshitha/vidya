@@ -1,0 +1,108 @@
+﻿{
+    "Operating Systems": {
+        "top_topics": [
+            {
+                "topic": "paging",
+                "frequency": 9
+            },
+            {
+                "topic": "system calls",
+                "frequency": 8
+            },
+            {
+                "topic": "system protection",
+                "frequency": 8
+            },
+            {
+                "topic": "semaphores",
+                "frequency": 8
+            },
+            {
+                "topic": "segmentation",
+                "frequency": 5
+            },
+            {
+                "topic": "swapping",
+                "frequency": 5
+            },
+            {
+                "topic": "page replacement",
+                "frequency": 5
+            },
+            {
+                "topic": "demand paging",
+                "frequency": 4
+            },
+            {
+                "topic": "disk scheduling",
+                "frequency": 4
+            },
+            {
+                "topic": "scheduling algorithms",
+                "frequency": 4
+            }
+        ],
+        "top_questions": [
+            {
+                "question": "What are the various components of Operating System Structure?",
+                "appearances": 2,
+                "answer": "The structure of an operating system typically includes several key components that work together to manage computer hardware and provide an environment for program execution. These components can be broadly categorized as follows:\n\n*   **Kernel**: This is the core of the operating system, residing directly on the hardware. It contains fundamental functionalities such as interrupt handlers and low-level dispatching mechanisms.\n*   **System-Call Interface**: This layer provides the means for user programs to request services from the kernel.\n*   **Process Management Components**: These handle the creation, termination, and scheduling of processes and threads. This includes CPU scheduling and signal handling.\n*   **Memory Management Components**: Responsible for managing the computer's memory, including tracking usage, allocating and deallocating space, and handling virtual memory, paging, and page replacement.\n*   **File System Management Components**: These manage the organization and access to files and directories on storage devices. This includes various file systems, a Virtual File System (VFS) layer, and device drivers for storage media like disks and tapes.\n*   **I/O System Components**: These manage input/output operations, encompassing device drivers for various hardware (e.g., network, block, and character devices), I/O scheduling, and interrupt handling.\n*   **System Programs**: These are utilities that provide a convenient environment for program development and execution. Examples include programs for file management (creating, deleting, copying, renaming files and directories), status information, file modification (text editors), programming language support (compilers, assemblers, debuggers), program loading and execution, communications, and background services (daemons).\n*   **Protection and Security Components**: These implement measures to control access of processes or users to system resources and defend the computer system from external or internal attacks.\n*   **Error Detection Components**: These are responsible for identifying and handling errors within the system.",
+                "attempted": true
+            },
+            {
+                "question": "What are system calls?",
+                "appearances": 2,
+                "answer": "System calls provide an interface to the services offered by an operating system. They allow user programs to access and manage computer resources such as processes, files, and devices.\n\nWhen a user program requires a system service, it executes a trap instruction to transfer control from user mode to kernel mode, entering the operating system. The operating system then identifies the requested service by inspecting parameters, performs the necessary operation, and returns control to the instruction following the system call. While similar to a procedure call, system calls specifically enter the kernel.\n\nApplication programmers typically interact with an Application Programming Interface (API), which then invokes the underlying system calls on their behalf. Parameters for system calls can be passed in registers, stored in a memory block with its address passed in a register, or pushed onto the stack.",
+                "attempted": true
+            },
+            {
+                "question": "What is System Protection?",
+                "appearances": 2,
+                "answer": "System protection refers to a mechanism that controls the access of programs, processes, or users to the resources defined by a computer system. This mechanism provides a means for specifying the controls to be imposed and for enforcing them. Its purpose is to ensure that only processes with proper authorization from the operating system can operate on resources such as memory segments, the CPU, and files.\n\nProtection can also enhance reliability by detecting latent errors at the interfaces between component subsystems, which can prevent a malfunctioning subsystem from contaminating a healthy one. A protection-oriented system distinguishes between authorized and unauthorized usage of resources. The role of protection is to enforce policies that govern resource use.",
+                "attempted": true
+            },
+            {
+                "question": "How operating system handles system calls?",
+                "appearances": 2,
+                "answer": "When a user program requires a service from the operating system, it invokes a system call. This process typically begins with the program preparing parameters for the call, which can be passed in registers, stored in a memory block with its address passed in a register, or pushed onto the stack.\n\nA library procedure, often written in assembly language, is commonly used to facilitate this. This procedure places the system-call number in a location the operating system expects, such as a register. It then executes a special instruction, such as a trap instruction, which acts as a software interrupt.\n\nThis trap instruction transfers control from the user program, running in user mode, to the operating system, switching the CPU to kernel mode. Control is then directed through an interrupt vector to a specific service routine within the operating system. The kernel identifies the requested service by examining the interrupting instruction and the provided parameters.\n\nAfter verifying the parameters for correctness and legality, the operating system executes the requested task. Once the task is completed, the operating system returns control to the user program, resuming execution at the instruction immediately following the system call. The system call may also return status information or specific values to the calling program.",
+                "attempted": true
+            },
+            {
+                "question": "How does semaphores provide solution for IPC?",
+                "appearances": 2,
+                "answer": "Semaphores provide a solution for interprocess communication by acting as a synchronization tool that controls access to shared resources and coordinates process execution. They are integer variables that are accessed only through two atomic operations: `wait()` (also known as `down()`) and `signal()` (also known as `up()`).\n\nSemaphores are used in two primary ways for interprocess communication:\n\n1.  **Mutual Exclusion**: They ensure that only one process or thread can access a critical region of shared code or data at a time, preventing race conditions and chaos. A semaphore initialized to 1, often called a binary semaphore or mutex, is used for this purpose. A process performs a `wait()` operation before entering its critical region and a `signal()` operation after leaving it, guaranteeing exclusive access.\n2.  **Synchronization**: They coordinate the order of events between processes, ensuring that certain actions happen only after specific conditions are met. For example, in the producer-consumer problem, counting semaphores are used to track the number of empty and full slots in a shared buffer. The producer waits for an empty slot before adding an item and signals that a slot is full, while the consumer waits for a full slot before removing an item and signals that a slot is empty. This prevents the producer from writing to a full buffer and the consumer from reading from an empty one.\n\nWhen a process executes a `wait()` operation and the semaphore's value indicates that the resource is not available (e.g., buffer is full, or critical region is occupied), the process can be blocked and placed into a waiting queue associated with that semaphore, rather than busy-waiting. When another process performs a `signal()` operation, a blocked process can be awakened and moved to the ready state, allowing it to proceed. This mechanism helps manage shared resources and dependencies between cooperating processes.",
+                "attempted": true
+            },
+            {
+                "question": "What is Paging? Where does it used?",
+                "appearances": 2,
+                "answer": "Paging is a memory-management technique that allows the physical address space of a process to be non-contiguous. It works by dividing physical memory into fixed-sized blocks called frames and logical memory into blocks of the same size called pages. When a process is ready for execution, its pages are loaded into any available memory frames, either from a file system or the backing store. This approach ensures that the logical address space is completely separate from the physical address space.\n\nPaging is widely used in various operating systems, ranging from those designed for mainframes to those for smartphones. It is also a fundamental technique in most virtual memory systems. Modern computer systems, including multicore systems, utilize paging, and it is particularly relevant for devices like smartphones and tablets that page RAM to flash memory. Some operating systems also employ shared pages to implement shared memory.",
+                "attempted": true
+            },
+            {
+                "question": "What is System Boot?",
+                "appearances": 2,
+                "answer": "System boot refers to the process of starting a computer by loading the operating system kernel. This procedure begins when a computer is powered on or rebooted. A small piece of code, often called the bootstrap program or bootstrap loader, is responsible for locating the kernel, loading it into main memory, and initiating its execution.\n\nThe initial bootstrap program is typically simple and stored in read-only memory (ROM) or firmware. Its tasks include running diagnostics, initializing system components from CPU registers to device controllers and main memory, and eventually starting the operating system. For larger operating systems, a two-step process is common: a tiny bootstrap loader in ROM fetches a more complex boot program from disk, which then loads the entire operating system. Once the kernel is loaded and executing, the system is considered fully booted.",
+                "attempted": true
+            },
+            {
+                "question": "What are Thread Libraries?",
+                "appearances": 2,
+                "answer": "A thread library offers programmers an Application Programming Interface (API) for the creation and management of threads. These libraries can be implemented in two main ways: either entirely in user space without kernel support, where function calls are local, or as a kernel-level library directly supported by the operating system, typically involving system calls for API functions.\n\nCommon thread libraries in use today include POSIX Pthreads, Windows, and Java. Pthreads can be provided as either a user-level or kernel-level library, while the Windows thread library is a kernel-level library. The Java thread API allows direct thread creation and management within Java programs, often implemented using the host operating system's thread library, such as the Windows API on Windows systems or Pthreads on UNIX and Linux systems.",
+                "attempted": true
+            },
+            {
+                "question": "How does a system identify Thrashing and how to eliminate it?",
+                "appearances": 2,
+                "answer": "A system identifies thrashing through several indicators. A process is considered to be thrashing if it spends more time performing paging operations than executing. This condition is characterized by a tremendously high page-fault rate.\n\nThe operating system might observe a significant decrease in CPU utilization. This can lead to a counterproductive response from the CPU scheduler, which, seeing low CPU utilization, attempts to increase the degree of multiprogramming by introducing new processes. This action further intensifies the problem, causing CPU utilization to drop even more sharply and system throughput to plunge.\n\nAnother way to detect thrashing is if the page-fault frequency (PFF) algorithm indicates that certain processes require more memory, but no processes need less. Additionally, if the total demand for frames, calculated as the sum of the working-set sizes for all active processes, exceeds the total number of available frames, thrashing will occur.\n\nTo eliminate thrashing, several strategies can be employed:\n*   **Decrease the degree of multiprogramming:** Once thrashing is detected, reducing the number of processes competing for memory can help restore system performance.\n*   **Use local replacement algorithms:** Implementing local or priority replacement algorithms can prevent one thrashing process from stealing frames from other processes, thereby limiting the spread of thrashing.\n*   **Provide sufficient frames:** A fundamental approach is to ensure that each process is allocated enough frames to accommodate its actively used pages.\n*   **Working-set strategy:** This involves monitoring the working set of each process and allocating it the necessary number of frames. If the total demand for frames exceeds the available physical memory, the operating system may suspend a process, swap its pages to disk, and reallocate its frames to other processes.\n*   **Page-Fault Frequency (PFF) strategy:** This method directly controls the page-fault rate. If a process's page-fault rate exceeds an upper threshold, it is allocated an additional frame. Conversely, if the rate falls below a lower threshold, a frame is removed from the process. If the page-fault rate remains high and no free frames are available, a process might be swapped out to backing store, and its freed frames are then distributed to processes experiencing high page-fault rates.\n*   **Increase physical memory:** The most effective long-term solution is to ensure the system has enough physical memory to hold all active working sets concurrently, thereby preventing thrashing and the need for excessive swapping under typical operating conditions.",
+                "attempted": true
+            },
+            {
+                "question": "What are Memory Mapped Files?",
+                "appearances": 2,
+                "answer": "Memory-mapped files provide a mechanism to logically associate a portion of a file on disk with a region of a process's virtual address space. This allows programs to interact with file data as if it were a large array in memory, using standard memory access operations like pointers for reading and writing, rather than explicit input/output system calls.\n\nWhen a file is memory-mapped, its contents are not necessarily loaded into physical memory all at once. Instead, initial access to the file typically triggers demand paging, where page-sized portions of the file are read from the file system into physical memory only as they are needed. The memory management system implicitly handles the necessary I/O operations.\n\nThis approach simplifies and speeds up file access and usage. It also facilitates data sharing, as multiple processes can concurrently map the same file. Any modifications made by one process to the data in its virtual memory are reflected in the shared file and become visible to other processes mapping the same section. Memory-mapping systems can also support copy-on-write functionality, allowing processes to share a file in read-only mode while creating their own private copies of any data they modify. When a process unmaps the file or exits, any modified data is written back to the disk.",
+                "attempted": true
+            }
+        ]
+    }
+}

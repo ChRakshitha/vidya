@@ -93,12 +93,25 @@
 }
 
 .selected-display {
+  display: flex;
+  flex-direction: column;
   margin-top: 2rem;
   padding: 1.5rem;
   background: #f8faff;
   border-radius: 12px;
   border: 1px dashed #4b6cb7;
+
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
+
+.selected-display p {
+  margin: 0;
+  width: 100%;
+  text-align: center;
+}
+
 
 .subject-highlight {
   font-weight: bold;
