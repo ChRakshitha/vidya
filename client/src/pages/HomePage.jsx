@@ -7,23 +7,20 @@ import Header from '../components/Header';
 function HomePage() {
   const [selectedSubject, setSelectedSubject] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [errorMessage, setErrorMessage] = useState(''); // <-- New state for error
+  const [errorMessage, setErrorMessage] = useState('');
   const navigate = useNavigate();
 
   const subjects = ["Operating Systems", "Algorithms", "Data Structures"];
 
   const handleSubjectSelect = (subject) => {
     console.log("handleSubjectSelect called with:", subject);
-
-    // Close dropdown first
     setIsDropdownOpen(false);
 
-    if (subject !== "Operating Systems") {
-      setErrorMessage(`${subject} is not available for now. Please select Operating Systems.`); // Show error
-      return;
-    }
+    // if (subject !== "Operating Systems") {
+    //   setErrorMessage(`${subject} is not available for now. Please select Operating Systems.`); // Show error
+    //   return;
+    // }
 
-    // Clear error if valid
     setErrorMessage('');
     setSelectedSubject(subject);
   };
@@ -77,7 +74,6 @@ function HomePage() {
           </motion.div>
         </div>
 
-        {/* Display error message */}
         {errorMessage && <p className="error-message">{errorMessage}</p>}
 
         {selectedSubject && (

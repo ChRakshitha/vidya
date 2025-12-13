@@ -1,5 +1,5 @@
 :root {
-  /* font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
@@ -10,7 +10,7 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale; */
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
@@ -39,8 +39,10 @@ body {
 
   cursor: pointer;
   margin-bottom: 1.5rem;
-  align-self: flex-start; /* Positions it to the left */
+  align-self: flex-start;
+  /* Positions it to the left */
   margin-left: 1vw;
-  margin-top: 15vh; /* Pushes it down from the fixed header */
-  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  margin-top: 15vh;
+  /* Pushes it down from the fixed header */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
 }

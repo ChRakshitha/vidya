@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import './StudyOptionsPage.css';
 import Header from '../components/Header';
-
+import NavigationBar from '../components/NavigationBar';
 function StudyOptionsPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ function StudyOptionsPage() {
   ];
 
   const handleOptionClick = (option) => {
-    switch(option.name) {
+    switch (option.name) {
       case "Syllabus": navigate("/syllabus", { state: { subject } }); break;
       case "One Day Marathon": navigate("/marathon", { state: { subject } }); break;
       case "Flash Cards": navigate("/flashcards", { state: { subject } }); break;

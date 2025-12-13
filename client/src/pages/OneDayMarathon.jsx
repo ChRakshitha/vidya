@@ -5,7 +5,7 @@ import jsPDF from 'jspdf';
 import './OneDayMarathon.css';
 import marathonData from '../data/marathon_cache.json';
 import Header from '../components/Header';
-
+import NavigationBar from '../components/NavigationBar';
 function OneDayMarathon() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -59,16 +59,7 @@ function OneDayMarathon() {
     <div className="marathon-container">
       <Header subject={subject} />
 
-      <motion.button
-        className="page-back-button"
-        onClick={() => navigate('/study-options', { state: { subject } })}
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        whileHover={{ scale: 1.1 }}
-      >
-        ←
-      </motion.button>
+      <NavigationBar />
 
       <div className="marathon-header-section">
         <h1 className="marathon-title">One Day Marathon: {subject}</h1>

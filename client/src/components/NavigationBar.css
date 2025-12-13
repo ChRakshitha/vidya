@@ -1,0 +1,46 @@
+.navigation-bar {
+    position: fixed;
+    top: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 95%;
+    z-index: 1000;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+
+    background: transparent;
+    padding-bottom: 20px;
+    background-color: black;
+    /* 👈 transparent background */
+}
+
+
+/* Buttons remain the same */
+.nav-btn {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.back-btn {
+    font-size: 1.5rem;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    background: #e3ebff;
+    color: #4b6cb7;
+}
+
+.doubtbox-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    background: #e3ebff;
+    color: #4b6cb7;
+}

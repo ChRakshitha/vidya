@@ -64,7 +64,7 @@ function DoubtBoxPage() {
       const response = await fetch('http://localhost:8000/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: currentInput }),
+        body: JSON.stringify({ subject: subject, query: currentInput }),
       });
 
       if (!response.ok) {
@@ -111,7 +111,7 @@ function DoubtBoxPage() {
             ))}
           </AnimatePresence>
           {isTyping && (
-             <motion.div className="message-bubble bot typing-indicator" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>Typing...</motion.div>
+            <motion.div className="message-bubble bot typing-indicator" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>Typing...</motion.div>
           )}
           <div ref={messagesEndRef} />
         </div>

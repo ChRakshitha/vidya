@@ -3,8 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import './FlashCardPage.css';
-import Header from '../components/Header'; // Assuming you have this component
-
+import Header from '../components/Header';
+import NavigationBar from '../components/NavigationBar';
 function FlashCardPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -19,18 +19,29 @@ function FlashCardPage() {
   const [error, setError] = useState(null);
 
   const generateCardsFromAPI = async (topic, existing = []) => {
+    if (!subject) {
+      throw new Error("Subject not found. Please go back and select a subject.");
+    }
+
     const existing_questions = existing.map(card => card.question);
+
     const response = await fetch('http://localhost:8000/flashcards', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic, existing_questions }),
+      body: JSON.stringify({
+        subject,                // ✅ NEW (backend expects this)
+        topic,
+        existing_questions
+      }),
     });
 
     if (!response.ok) {
-      // Try to parse the error message from the backend, otherwise use a default
-      const errorData = await response.json().catch(() => ({ detail: "An unknown API error occurred." }));
-      throw new Error(errorData.detail || "Failed to fetch flashcards from API.");
+      const errorData = await response.json().catch(() => ({
+        detail: "An unknown API error occurred."
+      }));
+      throw new Error(errorData.detail || "Failed to fetch flashcards.");
     }
+
     const data = await response.json();
     return data.flashcards;
   };
@@ -38,17 +49,17 @@ function FlashCardPage() {
   const handleTopicSubmit = async (e) => {
     e.preventDefault();
     if (!topicInput.trim()) return;
+
     setCurrentTopic(topicInput);
     setCards([]);
     setView('loading');
-    setError(null); // Clear previous errors on new submission
+    setError(null);
 
     try {
       const newCards = await generateCardsFromAPI(topicInput);
 
-      // Handle the case where the API returns an empty array
       if (newCards.length === 0) {
-        setError(`Could not generate flashcards for "${topicInput}". Please try a valid Operating Systems topic.`);
+        setError(`Could not generate flashcards for "${topicInput}". Try a valid topic.`);
         setView('topic_input');
         return;
       }
@@ -57,10 +68,9 @@ function FlashCardPage() {
       setCurrentCardIndex(0);
       setIsFlipped(false);
       setView('display_cards');
-    } catch (error) {
-      // Handle API fetch failures and display the error
-      console.error(error);
-      setError(error.message || `An unexpected error occurred. Please try again.`);
+    } catch (err) {
+      console.error(err);
+      setError(err.message || "Something went wrong.");
       setView('topic_input');
     }
   };
@@ -68,12 +78,12 @@ function FlashCardPage() {
   const handleGenerateNext = async () => {
     setView('loading');
     setError(null);
+
     try {
       const newCards = await generateCardsFromAPI(currentTopic, cards);
 
       if (newCards.length === 0) {
-        // For this specific action, an alert is less disruptive than resetting the view
-        alert(`No more unique flashcards could be generated for "${currentTopic}".`);
+        alert(`No more unique flashcards available for "${currentTopic}".`);
         setView('display_cards');
         return;
       }
@@ -82,9 +92,9 @@ function FlashCardPage() {
       setCurrentCardIndex(cards.length);
       setIsFlipped(false);
       setView('display_cards');
-    } catch (error) {
-      console.error(error);
-      alert("Error generating more cards. Please try again.");
+    } catch (err) {
+      console.error(err);
+      alert("Error generating more cards.");
       setView('display_cards');
     }
   };
@@ -93,7 +103,7 @@ function FlashCardPage() {
     setTopicInput('');
     setCurrentTopic('');
     setCards([]);
-    setError(null); // Clear errors when starting over
+    setError(null);
     setView('topic_input');
   };
 
@@ -114,19 +124,21 @@ function FlashCardPage() {
   return (
     <div className="flashcard-page-container">
       <Header subject={subject} />
-      <motion.button
-        className="page-back-button" // Assuming this class exists elsewhere
-        onClick={() => navigate('/study-options', { state: { subject } })}
-        whileHover={{ scale: 1.1 }}
-      >
-        ←
-      </motion.button>
+
+      <NavigationBar />
+
       <div className="flashcard-content-area">
         <AnimatePresence mode="wait">
           {view === 'topic_input' && (
-            <motion.div key="input" className="topic-input-container" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
+            <motion.div
+              key="input"
+              className="topic-input-container"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+            >
               <h2>Flashcard Generator</h2>
-              <p>Enter a topic from {subject || 'your subject'} to create a new set of flashcards.</p>
+              <p>Enter a topic from <strong>{subject || 'your subject'}</strong>.</p>
 
               {error && <div className="error-message">{error}</div>}
 
@@ -137,12 +149,18 @@ function FlashCardPage() {
                   value={topicInput}
                   onChange={(e) => {
                     setTopicInput(e.target.value);
-                    if (error) setError(null); // Clear error when user starts typing
+                    if (error) setError(null);
                   }}
-                  placeholder="e.g., Process Scheduling, Deadlocks"
+                  placeholder="Enter a topic"
                   autoFocus
                 />
-                <motion.button type="submit" className="generate-button" disabled={!topicInput.trim()} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <motion.button
+                  type="submit"
+                  className="generate-button"
+                  disabled={!topicInput.trim()}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
                   Generate Cards
                 </motion.button>
               </form>
@@ -150,20 +168,30 @@ function FlashCardPage() {
           )}
 
           {view === 'loading' && (
-            <motion.div key="loading" className="loading-container" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div
+              key="loading"
+              className="loading-container"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
               <div className="loading-spinner"></div>
               <p>Crafting flashcards for <strong>{currentTopic}</strong>...</p>
             </motion.div>
           )}
 
           {view === 'display_cards' && cards.length > 0 && (
-            <motion.div key="cards" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <motion.div
+              key="cards"
+              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
               <div className="flashcard-viewer">
                 <button className="nav-arrow" onClick={handlePrevCard} disabled={currentCardIndex === 0}>←</button>
 
                 <div className="flashcard-container" onClick={() => setIsFlipped(!isFlipped)}>
                   <div className={`flashcard-card ${isFlipped ? 'is-flipped' : ''}`}>
-                    {/* Front Face (Question) */}
                     <div className="card-face card-face-front">
                       <div className="card-topic">{currentTopic}</div>
                       <div className="card-content">
@@ -173,7 +201,7 @@ function FlashCardPage() {
                         Click card to flip for answer
                       </div>
                     </div>
-                    {/* Back Face (Answer) */}
+
                     <div className="card-face card-face-back">
                       <div className="card-topic">Answer</div>
                       <div className="card-content">
@@ -185,10 +213,18 @@ function FlashCardPage() {
 
                 <button className="nav-arrow" onClick={handleNextCard} disabled={currentCardIndex === cards.length - 1}>→</button>
               </div>
-              <p className="card-counter">{currentCardIndex + 1} of {cards.length}</p>
+
+              <p className="card-counter">
+                {currentCardIndex + 1} of {cards.length}
+              </p>
+
               <div className="flashcard-actions">
-                <button className="action-button next-batch-button" onClick={handleGenerateNext}>Generate More</button>
-                <button className="action-button new-topic-button" onClick={handleNewTopic}>New Topic</button>
+                <button className="action-button next-batch-button" onClick={handleGenerateNext}>
+                  Generate More
+                </button>
+                <button className="action-button new-topic-button" onClick={handleNewTopic}>
+                  New Topic
+                </button>
               </div>
             </motion.div>
           )}
