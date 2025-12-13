@@ -33,7 +33,7 @@ function FlashCardPage() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        subject,                // ✅ NEW (backend expects this)
+        subject,
         topic,
         existing_questions
       }),
