@@ -5,7 +5,7 @@ from typing import List
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -309,6 +309,294 @@ Required format:
     except Exception as e:
         print(f"JSON Error: {e}. Raw output: {raw}")
         raise HTTPException(500, f"Failed to generate valid flashcards: {str(e)}")
+
+# ==============================
+# FILE UPLOAD FOR SUBJECTS
+# ==============================
+UPLOAD_DIR = "./uploads"
+
+@app.post("/upload-papers/{subject}")
+async def upload_question_papers(subject: str, files: List[UploadFile] = File(...)):
+    """Upload question papers for a subject"""
+    # Create subject folder
+    subject_dir = os.path.join(UPLOAD_DIR, subject.replace(" ", "_"))
+    os.makedirs(subject_dir, exist_ok=True)
+    
+    uploaded_files = []
+    for file in files:
+        if not file.filename.endswith(('.pdf', '.txt', '.docx')):
+            continue
+        
+        file_path = os.path.join(subject_dir, file.filename)
+        with open(file_path, "wb") as f:
+            content = await file.read()
+            f.write(content)
+        uploaded_files.append(file.filename)
+    
+    if not uploaded_files:
+        raise HTTPException(400, "No valid files uploaded. Please upload PDF, TXT, or DOCX files.")
+    
+    return {"message": f"Uploaded {len(uploaded_files)} files for {subject}", "files": uploaded_files}
+
+# ==============================
+# GENERATE MARATHON DATA
+# ==============================
+@app.post("/generate-marathon/{subject}")
+async def generate_marathon_data(subject: str):
+    """Generate marathon cache data (top topics and questions) from uploaded papers"""
+    subject_dir = os.path.join(UPLOAD_DIR, subject.replace(" ", "_"))
+    
+    if not os.path.exists(subject_dir):
+        raise HTTPException(404, f"No uploaded papers found for {subject}. Please upload papers first.")
+    
+    # Read all documents from the subject folder
+    try:
+        documents = SimpleDirectoryReader(subject_dir, recursive=True).load_data()
+    except Exception as e:
+        raise HTTPException(500, f"Error reading documents: {e}")
+    
+    if not documents:
+        raise HTTPException(400, "No readable documents found in the uploaded files.")
+    
+    # Combine document text (limit to avoid token overflow)
+    combined_text = "\n\n".join([doc.text[:3000] for doc in documents[:5]])
+    
+    # Prompt to extract marathon data
+    prompt = f"""Analyze these university exam question papers for the subject "{subject}" and extract:
+
+1. TOP TOPICS: The most frequently appearing topics (with approximate frequency count)
+2. TOP QUESTIONS: The most frequently asked questions with model answers
+
+QUESTION PAPERS CONTENT:
+{combined_text}
+
+OUTPUT FORMAT (STRICT JSON):
+{{
+  "top_topics": [
+    {{"topic": "Topic Name", "frequency": 5}},
+    {{"topic": "Another Topic", "frequency": 4}}
+  ],
+  "top_questions": [
+    {{
+      "question": "Question text here?",
+      "appearances": 3,
+      "answer": "Detailed answer here..."
+    }}
+  ]
+}}
+
+RULES:
+- Extract 10 top topics
+- Extract 8 frequently asked questions with detailed answers
+- Order by frequency (most frequent first)
+- Provide educational, exam-ready answers
+- Output ONLY the JSON, no other text"""
+
+    raw = await call_llm(prompt, "Generate marathon data now.")
+    
+    # Parse the JSON response with robust error handling
+    try:
+        clean_raw = raw.replace("```json", "").replace("```", "").strip()
+        
+        # Find JSON boundaries
+        start_idx = clean_raw.find('{')
+        end_idx = clean_raw.rfind('}')
+        
+        if start_idx != -1 and end_idx != -1:
+            json_str = clean_raw[start_idx:end_idx+1]
+            
+            # Clean up common JSON issues
+            # Remove trailing commas before } or ]
+            json_str = re.sub(r',\s*}', '}', json_str)
+            json_str = re.sub(r',\s*]', ']', json_str)
+            # Fix unescaped quotes in strings (basic)
+            json_str = json_str.replace('\n', ' ').replace('\r', ' ')
+            # Remove control characters
+            json_str = re.sub(r'[\x00-\x1f\x7f-\x9f]', ' ', json_str)
+            
+            try:
+                marathon_data = json.loads(json_str)
+            except json.JSONDecodeError as je:
+                print(f"JSON parse error: {je}")
+                print(f"Attempting to fix JSON...")
+                # Try a more aggressive cleanup
+                json_str = re.sub(r'"\s*\n\s*"', '", "', json_str)
+                json_str = re.sub(r'}\s*{', '},{', json_str)
+                marathon_data = json.loads(json_str)
+            
+            # Validate structure
+            if "top_topics" not in marathon_data:
+                marathon_data["top_topics"] = []
+            if "top_questions" not in marathon_data:
+                marathon_data["top_questions"] = []
+            
+            # Save to marathon_cache.json
+            cache_path = "./client/src/data/marathon_cache.json"
+            
+            existing_cache = {}
+            if os.path.exists(cache_path):
+                with open(cache_path, 'r', encoding='utf-8') as f:
+                    existing_cache = json.load(f)
+            
+            existing_cache[subject] = marathon_data
+            
+            with open(cache_path, 'w', encoding='utf-8') as f:
+                json.dump(existing_cache, f, indent=2, ensure_ascii=False)
+            
+            return {
+                "message": f"Marathon data generated for {subject}",
+                "data": marathon_data
+            }
+        
+        raise ValueError("Could not find valid JSON in LLM response")
+        
+    except json.JSONDecodeError as e:
+        print(f"JSON Error: {e}. Raw response length: {len(raw)}")
+        raise HTTPException(500, f"Failed to parse LLM response. Please try again.")
+    except Exception as e:
+        print(f"Error generating marathon data: {e}")
+        raise HTTPException(500, f"Failed to generate marathon data: {str(e)}")
+
+@app.get("/marathon-data/{subject}")
+async def get_marathon_data(subject: str):
+    """Get marathon data for a subject from cache"""
+    cache_path = "./client/src/data/marathon_cache.json"
+    
+    if not os.path.exists(cache_path):
+        raise HTTPException(404, "Marathon cache not found")
+    
+    with open(cache_path, 'r', encoding='utf-8') as f:
+        cache = json.load(f)
+    
+    if subject not in cache:
+        raise HTTPException(404, f"No marathon data found for {subject}")
+    
+    return cache[subject]
+
+# ==============================
+# GENERATE SYLLABUS FROM PAPERS
+# ==============================
+@app.post("/generate-syllabus/{subject}")
+async def generate_syllabus_data(subject: str):
+    """Extract syllabus structure from uploaded question papers"""
+    subject_dir = os.path.join(UPLOAD_DIR, subject.replace(" ", "_"))
+    
+    if not os.path.exists(subject_dir):
+        raise HTTPException(404, f"No uploaded papers found for {subject}. Please upload papers first.")
+    
+    try:
+        documents = SimpleDirectoryReader(subject_dir, recursive=True).load_data()
+    except Exception as e:
+        raise HTTPException(500, f"Error reading documents: {e}")
+    
+    if not documents:
+        raise HTTPException(400, "No readable documents found in the uploaded files.")
+    
+    combined_text = "\n\n".join([doc.text[:3000] for doc in documents[:5]])
+    
+    prompt = f"""Analyze these university exam question papers for "{subject}" and extract a complete syllabus structure.
+
+QUESTION PAPERS CONTENT:
+{combined_text}
+
+OUTPUT FORMAT (STRICT JSON):
+{{
+  "subject": "{subject}",
+  "units": [
+    {{
+      "id": "UNIT I",
+      "title": "Unit Title Here",
+      "topics": [
+        {{
+          "name": "Topic Name",
+          "subTopics": ["Sub-topic 1", "Sub-topic 2", "Sub-topic 3"]
+        }}
+      ]
+    }}
+  ]
+}}
+
+RULES:
+- Extract 4-5 units based on the question paper structure
+- Each unit should have 2-4 topics
+- Each topic should have 3-6 sub-topics
+- Use actual topic names from the papers
+- Be comprehensive and educational
+- Output ONLY the JSON, no other text"""
+
+    raw = await call_llm(prompt, "Generate syllabus now.")
+    
+    try:
+        clean_raw = raw.replace("```json", "").replace("```", "").strip()
+        
+        start_idx = clean_raw.find('{')
+        end_idx = clean_raw.rfind('}')
+        
+        if start_idx != -1 and end_idx != -1:
+            json_str = clean_raw[start_idx:end_idx+1]
+            
+            # Clean up common JSON issues
+            json_str = re.sub(r',\s*}', '}', json_str)
+            json_str = re.sub(r',\s*]', ']', json_str)
+            json_str = json_str.replace('\n', ' ').replace('\r', ' ')
+            json_str = re.sub(r'[\x00-\x1f\x7f-\x9f]', ' ', json_str)
+            
+            try:
+                syllabus_data = json.loads(json_str)
+            except json.JSONDecodeError as je:
+                print(f"Syllabus JSON parse error: {je}")
+                json_str = re.sub(r'"\s*\n\s*"', '", "', json_str)
+                json_str = re.sub(r'}\s*{', '},{', json_str)
+                syllabus_data = json.loads(json_str)
+            
+            # Ensure proper structure
+            if "subject" not in syllabus_data:
+                syllabus_data["subject"] = subject
+            if "units" not in syllabus_data:
+                syllabus_data["units"] = []
+            
+            # Save to custom_syllabus.json
+            cache_path = "./client/src/data/custom_syllabus.json"
+            
+            existing_cache = {}
+            if os.path.exists(cache_path):
+                with open(cache_path, 'r', encoding='utf-8') as f:
+                    existing_cache = json.load(f)
+            
+            existing_cache[subject] = syllabus_data
+            
+            with open(cache_path, 'w', encoding='utf-8') as f:
+                json.dump(existing_cache, f, indent=2, ensure_ascii=False)
+            
+            return {
+                "message": f"Syllabus generated for {subject}",
+                "data": syllabus_data
+            }
+        
+        raise ValueError("Could not find valid JSON in LLM response")
+        
+    except json.JSONDecodeError as e:
+        print(f"Syllabus JSON Error: {e}")
+        raise HTTPException(500, f"Failed to parse syllabus. Please try again.")
+    except Exception as e:
+        print(f"Error generating syllabus: {e}")
+        raise HTTPException(500, f"Failed to generate syllabus: {str(e)}")
+
+@app.get("/syllabus-data/{subject}")
+async def get_syllabus_data(subject: str):
+    """Get custom syllabus for a subject"""
+    cache_path = "./client/src/data/custom_syllabus.json"
+    
+    if not os.path.exists(cache_path):
+        raise HTTPException(404, "Custom syllabus cache not found")
+    
+    with open(cache_path, 'r', encoding='utf-8') as f:
+        cache = json.load(f)
+    
+    if subject not in cache:
+        raise HTTPException(404, f"No syllabus found for {subject}")
+    
+    return cache[subject]
 
 # ==============================
 # RUN

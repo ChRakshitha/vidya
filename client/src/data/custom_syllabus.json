@@ -1,0 +1,126 @@
+{
+  "Principles of Programming Language": {
+    "subject": "Principles of Programming Language",
+    "units": [
+      {
+        "id": "UNIT I",
+        "title": "Introduction to Programming Languages",
+        "topics": [
+          {
+            "name": "History of Programming Languages",
+            "subTopics": [
+              "Evolution of Programming Languages",
+              "Generations of Programming Languages",
+              "Programming Language Paradigms"
+            ]
+          },
+          {
+            "name": "Programming Language Basics",
+            "subTopics": [
+              "Variables and Data Types",
+              "Operators and Expressions",
+              "Control Structures"
+            ]
+          },
+          {
+            "name": "Programming Language Syntax",
+            "subTopics": [
+              "Lexical Analysis",
+              "Syntax Analysis",
+              "Semantic Analysis"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "UNIT II",
+        "title": "Programming Language Paradigms",
+        "topics": [
+          {
+            "name": "Imperative Programming",
+            "subTopics": [
+              "Introduction to Imperative Programming",
+              "Imperative Programming Languages",
+              "Advantages and Disadvantages"
+            ]
+          },
+          {
+            "name": "Object-Oriented Programming",
+            "subTopics": [
+              "Introduction to Object-Oriented Programming",
+              "Object-Oriented Programming Languages",
+              "Object-Oriented Programming Concepts"
+            ]
+          },
+          {
+            "name": "Functional Programming",
+            "subTopics": [
+              "Introduction to Functional Programming",
+              "Functional Programming Languages",
+              "Functional Programming Concepts"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "UNIT III",
+        "title": "Programming Language Implementation",
+        "topics": [
+          {
+            "name": "Lexical Analysis",
+            "subTopics": [
+              "Introduction to Lexical Analysis",
+              "Lexical Analysis Techniques",
+              "Lexical Analysis Tools"
+            ]
+          },
+          {
+            "name": "Syntax Analysis",
+            "subTopics": [
+              "Introduction to Syntax Analysis",
+              "Syntax Analysis Techniques",
+              "Syntax Analysis Tools"
+            ]
+          },
+          {
+            "name": "Semantic Analysis",
+            "subTopics": [
+              "Introduction to Semantic Analysis",
+              "Semantic Analysis Techniques",
+              "Semantic Analysis Tools"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "UNIT IV",
+        "title": "Programming Language Evaluation",
+        "topics": [
+          {
+            "name": "Programming Language Evaluation Criteria",
+            "subTopics": [
+              "Readability",
+              "Writability",
+              "Efficiency",
+              "Reliability"
+            ]
+          },
+          {
+            "name": "Programming Language Comparison",
+            "subTopics": [
+              "Comparison of Programming Languages",
+              "Programming Language Selection Criteria"
+            ]
+          },
+          {
+            "name": "Programming Language Trends",
+            "subTopics": [
+              "Current Trends in Programming Languages",
+              "Future of Programming Languages"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -3,11 +3,20 @@ import { motion } from 'framer-motion';
 import './StudyOptionsPage.css';
 import Header from '../components/Header';
 import NavigationBar from '../components/NavigationBar';
+import syllabusData from '../data/syllabusData';
 
 function StudyOptionsPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { subject } = location.state || {};
+  const { subject, isCustomSubject } = location.state || {};
+
+  // Check if this subject needs upload (custom subject OR not in built-in marathon cache)
+  const builtInSubjects = Object.keys(syllabusData);
+  const needsUpload = isCustomSubject || !builtInSubjects.includes(subject);
+
+  // Check if we have data cached in localStorage
+  const hasCachedMarathon = localStorage.getItem(`marathon_${subject}`);
+  const showUploadPrompt = needsUpload && !hasCachedMarathon;
 
   const studyOptions = [
     {
@@ -15,7 +24,9 @@ function StudyOptionsPage() {
       name: "Syllabus",
       icon: "📚",
       gradient: "linear-gradient(135deg, #4b6cb7 0%, #182848 100%)",
-      description: "Track your progress topic by topic",
+      description: needsUpload
+        ? "View general syllabus structure"
+        : "Track your progress topic by topic",
       stats: "Track Progress"
     },
     {
@@ -23,8 +34,10 @@ function StudyOptionsPage() {
       name: "One Day Marathon",
       icon: "⚡",
       gradient: "linear-gradient(135deg, #6a3093 0%, #a044ff 100%)",
-      description: "Important topics & frequently asked questions",
-      stats: "Quick Revision"
+      description: showUploadPrompt
+        ? "Upload papers first to generate data"
+        : "Important topics & frequently asked questions",
+      stats: showUploadPrompt ? "Upload First" : "Quick Revision"
     },
     {
       id: 3,
@@ -44,12 +57,43 @@ function StudyOptionsPage() {
     }
   ];
 
+  // Add upload option for custom subjects
+  if (needsUpload) {
+    studyOptions.push({
+      id: 5,
+      name: "Upload Papers",
+      icon: "📄",
+      gradient: "linear-gradient(135deg, #f5af19 0%, #f12711 100%)",
+      description: "Upload question papers to enable marathon features",
+      stats: "Start Here"
+    });
+  }
+
   const handleOptionClick = (option) => {
     switch (option.name) {
-      case "Syllabus": navigate("/syllabus", { state: { subject } }); break;
-      case "One Day Marathon": navigate("/marathon", { state: { subject } }); break;
+      case "Syllabus":
+        if (needsUpload) {
+          // For custom subjects, still allow viewing but with limited features
+          navigate("/syllabus", { state: { subject, isCustomSubject: needsUpload } });
+        } else {
+          navigate("/syllabus", { state: { subject } });
+        }
+        break;
+      case "One Day Marathon": {
+        // Check if we have data cached in localStorage
+        const cachedMarathonData = localStorage.getItem(`marathon_${subject}`);
+        console.log(`Navigation check - Subject: ${subject}, Cached: ${!!cachedMarathonData}`);
+
+        if (needsUpload && !cachedMarathonData) {
+          navigate("/upload", { state: { subject } });
+        } else {
+          navigate("/marathon", { state: { subject } });
+        }
+        break;
+      }
       case "Flash Cards": navigate("/flashcards", { state: { subject } }); break;
       case "AI Tutor": navigate("/doubtbox", { state: { subject } }); break;
+      case "Upload Papers": navigate("/upload", { state: { subject } }); break;
       default: break;
     }
   };
@@ -65,16 +109,28 @@ function StudyOptionsPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <span className="header-badge">📖 {subject}</span>
+        <span className={`header-badge ${needsUpload ? 'custom' : ''}`}>
+          {needsUpload ? '📖 Custom: ' : '📖 '}{subject}
+        </span>
         <h1>Choose Your Study Mode</h1>
         <p>Pick the best way to prepare for your exams</p>
+        {needsUpload && (
+          <motion.p
+            className="upload-hint"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+          >
+            💡 Upload question papers to unlock marathon features.
+          </motion.p>
+        )}
       </motion.div>
 
       <div className="options-grid">
         {studyOptions.map((option, index) => (
           <motion.div
             key={option.id}
-            className="option-card"
+            className={`option-card ${option.name === "Upload Papers" ? "highlight" : ""}`}
             style={{ background: option.gradient }}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}

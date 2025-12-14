@@ -1,568 +1,831 @@
 {
-    "Operating Systems": {
-        "top_topics": [
-            {
-                "topic": "paging",
-                "frequency": 9
-            },
-            {
-                "topic": "system calls",
-                "frequency": 8
-            },
-            {
-                "topic": "system protection",
-                "frequency": 8
-            },
-            {
-                "topic": "semaphores",
-                "frequency": 8
-            },
-            {
-                "topic": "segmentation",
-                "frequency": 5
-            },
-            {
-                "topic": "swapping",
-                "frequency": 5
-            },
-            {
-                "topic": "page replacement",
-                "frequency": 5
-            },
-            {
-                "topic": "demand paging",
-                "frequency": 4
-            },
-            {
-                "topic": "disk scheduling",
-                "frequency": 4
-            },
-            {
-                "topic": "scheduling algorithms",
-                "frequency": 4
-            }
-        ],
-        "top_questions": [
-            {
-                "question": "What are the various components of Operating System Structure?",
-                "appearances": 2,
-                "answer": "The structure of an operating system typically includes several key components that work together to manage computer hardware and provide an environment for program execution. These components can be broadly categorized as follows:\n\n*   **Kernel**: This is the core of the operating system, residing directly on the hardware. It contains fundamental functionalities such as interrupt handlers and low-level dispatching mechanisms.\n*   **System-Call Interface**: This layer provides the means for user programs to request services from the kernel.\n*   **Process Management Components**: These handle the creation, termination, and scheduling of processes and threads. This includes CPU scheduling and signal handling.\n*   **Memory Management Components**: Responsible for managing the computer's memory, including tracking usage, allocating and deallocating space, and handling virtual memory, paging, and page replacement.\n*   **File System Management Components**: These manage the organization and access to files and directories on storage devices. This includes various file systems, a Virtual File System (VFS) layer, and device drivers for storage media like disks and tapes.\n*   **I/O System Components**: These manage input/output operations, encompassing device drivers for various hardware (e.g., network, block, and character devices), I/O scheduling, and interrupt handling.\n*   **System Programs**: These are utilities that provide a convenient environment for program development and execution. Examples include programs for file management (creating, deleting, copying, renaming files and directories), status information, file modification (text editors), programming language support (compilers, assemblers, debuggers), program loading and execution, communications, and background services (daemons).\n*   **Protection and Security Components**: These implement measures to control access of processes or users to system resources and defend the computer system from external or internal attacks.\n*   **Error Detection Components**: These are responsible for identifying and handling errors within the system.",
-                "attempted": true
-            },
-            {
-                "question": "What are system calls?",
-                "appearances": 2,
-                "answer": "System calls provide an interface to the services offered by an operating system. They allow user programs to access and manage computer resources such as processes, files, and devices.\n\nWhen a user program requires a system service, it executes a trap instruction to transfer control from user mode to kernel mode, entering the operating system. The operating system then identifies the requested service by inspecting parameters, performs the necessary operation, and returns control to the instruction following the system call. While similar to a procedure call, system calls specifically enter the kernel.\n\nApplication programmers typically interact with an Application Programming Interface (API), which then invokes the underlying system calls on their behalf. Parameters for system calls can be passed in registers, stored in a memory block with its address passed in a register, or pushed onto the stack.",
-                "attempted": true
-            },
-            {
-                "question": "What is System Protection?",
-                "appearances": 2,
-                "answer": "System protection refers to a mechanism that controls the access of programs, processes, or users to the resources defined by a computer system. This mechanism provides a means for specifying the controls to be imposed and for enforcing them. Its purpose is to ensure that only processes with proper authorization from the operating system can operate on resources such as memory segments, the CPU, and files.\n\nProtection can also enhance reliability by detecting latent errors at the interfaces between component subsystems, which can prevent a malfunctioning subsystem from contaminating a healthy one. A protection-oriented system distinguishes between authorized and unauthorized usage of resources. The role of protection is to enforce policies that govern resource use.",
-                "attempted": true
-            },
-            {
-                "question": "How operating system handles system calls?",
-                "appearances": 2,
-                "answer": "When a user program requires a service from the operating system, it invokes a system call. This process typically begins with the program preparing parameters for the call, which can be passed in registers, stored in a memory block with its address passed in a register, or pushed onto the stack.\n\nA library procedure, often written in assembly language, is commonly used to facilitate this. This procedure places the system-call number in a location the operating system expects, such as a register. It then executes a special instruction, such as a trap instruction, which acts as a software interrupt.\n\nThis trap instruction transfers control from the user program, running in user mode, to the operating system, switching the CPU to kernel mode. Control is then directed through an interrupt vector to a specific service routine within the operating system. The kernel identifies the requested service by examining the interrupting instruction and the provided parameters.\n\nAfter verifying the parameters for correctness and legality, the operating system executes the requested task. Once the task is completed, the operating system returns control to the user program, resuming execution at the instruction immediately following the system call. The system call may also return status information or specific values to the calling program.",
-                "attempted": true
-            },
-            {
-                "question": "How does semaphores provide solution for IPC?",
-                "appearances": 2,
-                "answer": "Semaphores provide a solution for interprocess communication by acting as a synchronization tool that controls access to shared resources and coordinates process execution. They are integer variables that are accessed only through two atomic operations: `wait()` (also known as `down()`) and `signal()` (also known as `up()`).\n\nSemaphores are used in two primary ways for interprocess communication:\n\n1.  **Mutual Exclusion**: They ensure that only one process or thread can access a critical region of shared code or data at a time, preventing race conditions and chaos. A semaphore initialized to 1, often called a binary semaphore or mutex, is used for this purpose. A process performs a `wait()` operation before entering its critical region and a `signal()` operation after leaving it, guaranteeing exclusive access.\n2.  **Synchronization**: They coordinate the order of events between processes, ensuring that certain actions happen only after specific conditions are met. For example, in the producer-consumer problem, counting semaphores are used to track the number of empty and full slots in a shared buffer. The producer waits for an empty slot before adding an item and signals that a slot is full, while the consumer waits for a full slot before removing an item and signals that a slot is empty. This prevents the producer from writing to a full buffer and the consumer from reading from an empty one.\n\nWhen a process executes a `wait()` operation and the semaphore's value indicates that the resource is not available (e.g., buffer is full, or critical region is occupied), the process can be blocked and placed into a waiting queue associated with that semaphore, rather than busy-waiting. When another process performs a `signal()` operation, a blocked process can be awakened and moved to the ready state, allowing it to proceed. This mechanism helps manage shared resources and dependencies between cooperating processes.",
-                "attempted": true
-            },
-            {
-                "question": "What is Paging? Where does it used?",
-                "appearances": 2,
-                "answer": "Paging is a memory-management technique that allows the physical address space of a process to be non-contiguous. It works by dividing physical memory into fixed-sized blocks called frames and logical memory into blocks of the same size called pages. When a process is ready for execution, its pages are loaded into any available memory frames, either from a file system or the backing store. This approach ensures that the logical address space is completely separate from the physical address space.\n\nPaging is widely used in various operating systems, ranging from those designed for mainframes to those for smartphones. It is also a fundamental technique in most virtual memory systems. Modern computer systems, including multicore systems, utilize paging, and it is particularly relevant for devices like smartphones and tablets that page RAM to flash memory. Some operating systems also employ shared pages to implement shared memory.",
-                "attempted": true
-            },
-            {
-                "question": "What is System Boot?",
-                "appearances": 2,
-                "answer": "System boot refers to the process of starting a computer by loading the operating system kernel. This procedure begins when a computer is powered on or rebooted. A small piece of code, often called the bootstrap program or bootstrap loader, is responsible for locating the kernel, loading it into main memory, and initiating its execution.\n\nThe initial bootstrap program is typically simple and stored in read-only memory (ROM) or firmware. Its tasks include running diagnostics, initializing system components from CPU registers to device controllers and main memory, and eventually starting the operating system. For larger operating systems, a two-step process is common: a tiny bootstrap loader in ROM fetches a more complex boot program from disk, which then loads the entire operating system. Once the kernel is loaded and executing, the system is considered fully booted.",
-                "attempted": true
-            },
-            {
-                "question": "What are Thread Libraries?",
-                "appearances": 2,
-                "answer": "A thread library offers programmers an Application Programming Interface (API) for the creation and management of threads. These libraries can be implemented in two main ways: either entirely in user space without kernel support, where function calls are local, or as a kernel-level library directly supported by the operating system, typically involving system calls for API functions.\n\nCommon thread libraries in use today include POSIX Pthreads, Windows, and Java. Pthreads can be provided as either a user-level or kernel-level library, while the Windows thread library is a kernel-level library. The Java thread API allows direct thread creation and management within Java programs, often implemented using the host operating system's thread library, such as the Windows API on Windows systems or Pthreads on UNIX and Linux systems.",
-                "attempted": true
-            },
-            {
-                "question": "How does a system identify Thrashing and how to eliminate it?",
-                "appearances": 2,
-                "answer": "A system identifies thrashing through several indicators. A process is considered to be thrashing if it spends more time performing paging operations than executing. This condition is characterized by a tremendously high page-fault rate.\n\nThe operating system might observe a significant decrease in CPU utilization. This can lead to a counterproductive response from the CPU scheduler, which, seeing low CPU utilization, attempts to increase the degree of multiprogramming by introducing new processes. This action further intensifies the problem, causing CPU utilization to drop even more sharply and system throughput to plunge.\n\nAnother way to detect thrashing is if the page-fault frequency (PFF) algorithm indicates that certain processes require more memory, but no processes need less. Additionally, if the total demand for frames, calculated as the sum of the working-set sizes for all active processes, exceeds the total number of available frames, thrashing will occur.\n\nTo eliminate thrashing, several strategies can be employed:\n*   **Decrease the degree of multiprogramming:** Once thrashing is detected, reducing the number of processes competing for memory can help restore system performance.\n*   **Use local replacement algorithms:** Implementing local or priority replacement algorithms can prevent one thrashing process from stealing frames from other processes, thereby limiting the spread of thrashing.\n*   **Provide sufficient frames:** A fundamental approach is to ensure that each process is allocated enough frames to accommodate its actively used pages.\n*   **Working-set strategy:** This involves monitoring the working set of each process and allocating it the necessary number of frames. If the total demand for frames exceeds the available physical memory, the operating system may suspend a process, swap its pages to disk, and reallocate its frames to other processes.\n*   **Page-Fault Frequency (PFF) strategy:** This method directly controls the page-fault rate. If a process's page-fault rate exceeds an upper threshold, it is allocated an additional frame. Conversely, if the rate falls below a lower threshold, a frame is removed from the process. If the page-fault rate remains high and no free frames are available, a process might be swapped out to backing store, and its freed frames are then distributed to processes experiencing high page-fault rates.\n*   **Increase physical memory:** The most effective long-term solution is to ensure the system has enough physical memory to hold all active working sets concurrently, thereby preventing thrashing and the need for excessive swapping under typical operating conditions.",
-                "attempted": true
-            },
-            {
-                "question": "What are Memory Mapped Files?",
-                "appearances": 2,
-                "answer": "Memory-mapped files provide a mechanism to logically associate a portion of a file on disk with a region of a process's virtual address space. This allows programs to interact with file data as if it were a large array in memory, using standard memory access operations like pointers for reading and writing, rather than explicit input/output system calls.\n\nWhen a file is memory-mapped, its contents are not necessarily loaded into physical memory all at once. Instead, initial access to the file typically triggers demand paging, where page-sized portions of the file are read from the file system into physical memory only as they are needed. The memory management system implicitly handles the necessary I/O operations.\n\nThis approach simplifies and speeds up file access and usage. It also facilitates data sharing, as multiple processes can concurrently map the same file. Any modifications made by one process to the data in its virtual memory are reflected in the shared file and become visible to other processes mapping the same section. Memory-mapping systems can also support copy-on-write functionality, allowing processes to share a file in read-only mode while creating their own private copies of any data they modify. When a process unmaps the file or exits, any modified data is written back to the disk.",
-                "attempted": true
-            }
-        ]
-    },
-    "Artificial Intelligence and Machine Learning": {
-        "top_topics": [
-            {
-                "topic": "Bayesian Networks and Inference",
-                "frequency": 4
-            },
-            {
-                "topic": "Ensemble Learning (Bagging, Boosting, AdaBoost)",
-                "frequency": 4
-            },
-            {
-                "topic": "Multilayer Perceptron (MLP) Architecture",
-                "frequency": 4
-            },
-            {
-                "topic": "Backpropagation Learning Algorithm",
-                "frequency": 4
-            },
-            {
-                "topic": "Search Strategies (Uninformed/Heuristic)",
-                "frequency": 4
-            },
-            {
-                "topic": "Bayes' Theorem and Naïve Bayes Classifier",
-                "frequency": 4
-            },
-            {
-                "topic": "K-Means Clustering and Numerical Problems",
-                "frequency": 3
-            },
-            {
-                "topic": "Activation Functions (ReLU, Softmax)",
-                "frequency": 4
-            },
-            {
-                "topic": "Constraint Satisfaction Problems (CSP) / Cryptarithmetic",
-                "frequency": 3
-            },
-            {
-                "topic": "Decision Trees and Random Forest",
-                "frequency": 3
-            }
-        ],
-        "top_questions": [
-            {
-                "question": "Explain the steps in the Backpropagation Learning Algorithm. What is its importance in designing neural networks?",
-                "appearances": 2,
-                "answer": "Backpropagation is the primary algorithm used to train Multilayer Perceptrons (MLPs) by minimizing the error rate. The steps are:\n1.  *Forward Pass:* Input data is fed through the network, layer by layer, generating an output.\n2.  *Error Calculation:* The difference between the predicted output and the target output is calculated using a loss function (e.g., Mean Squared Error).\n3.  *Backward Pass:* The error is propagated backward through the network (from output to input).\n4.  *Weight Update:* The partial derivative of the error with respect to each weight (the gradient) is computed, and weights are adjusted using gradient descent to minimize the overall error.",
-                "attempted": true
-            },
-            {
-                "question": "Elaborate on Ensemble Learning and outline the steps in the AdaBoost algorithm with an example.",
-                "appearances": 2,
-                "answer": "Ensemble learning combines predictions from multiple base learners to achieve better predictive performance than a single model. The two main types are Bagging (parallel combination, reduces variance) and Boosting (sequential combination, reduces bias).\n\n*AdaBoost (Adaptive Boosting) Steps:*\n1.  Initialize equal weights for all data points.\n2.  Iteratively train a weak learner (e.g., a shallow decision stump).\n3.  Calculate the error of the weak learner and determine its weight (alpha).\n4.  Increase the weights of the misclassified data points and decrease the weights of the correctly classified points.\n5.  Repeat the process, forcing the next weak learner to focus on the previously misclassified points.\n6.  The final classifier is a weighted majority vote of all the weak learners.",
-                "attempted": true
-            },
-            {
-                "question": "Explain Constraint Satisfaction Problems (CSP) in Artificial Intelligence. Discuss Cryptarithmetic as an example.",
-                "appearances": 2,
-                "answer": "A CSP is defined by a set of *Variables ($X$), a set of **Domains ($D$)* of values for those variables, and a set of *Constraints ($C$)* specifying allowable combinations of values. The goal is to find an assignment of values that satisfies all constraints.\n\n*Cryptarithmetic Example:* In puzzles like CROSS + ROADS = DANGER, the variables are the letters (C, R, O, S, A, D, N, G, E), the domain is the set of digits {0-9}, and the constraints are:\n1.  Each letter must map to a unique digit (All-Diff constraint).\n2.  The leading letters (C, R, D) cannot be zero.\n3.  The rules of columnar addition must hold, including managing the carry bits.",
-                "attempted": true
-            },
-            {
-                "question": "Explain Bayes' Theorem and discuss the working of Naïve Bayes' Classifier.",
-                "appearances": 2,
-                "answer": "Bayes' Theorem provides a way to calculate the conditional probability: $P(A|B) = \\frac{P(B|A) \\cdot P(A)}{P(B)}$.\n\n*Naïve Bayes Classifier:* It is a probabilistic classifier based on Bayes' Theorem, with the 'naive' assumption of *conditional independence* between every pair of features, given the class variable. \n\n*Working:* It calculates the probability of a data point belonging to a class ($P(Class|Features)$) for every possible class. It then classifies the data point into the class with the highest posterior probability.",
-                "attempted": true
-            },
-            {
-                "question": "Elaborate Bayesian networks with an example.",
-                "appearances": 2,
-                "answer": "A Bayesian Network is a probabilistic graphical model that represents a set of random variables and their conditional dependencies as a *Directed Acyclic Graph (DAG). \n\n *Nodes:* Represent random variables (e.g., 'Rain', 'Sprinkler', 'Wet Grass').\n* *Edges:* Represent direct conditional dependency (e.g., an arrow from 'Rain' to 'Wet Grass' means the probability of wet grass depends on rain).\n* *CPT (Conditional Probability Table):* Each node has a CPT quantifying the probability of the node given the state of its parent nodes.",
-                "attempted": true
-            },
-            {
-                "question": "Explain the K-Means Clustering algorithm. Elaborate how it can be used for lossy data compression.",
-                "appearances": 2,
-                "answer": "K-Means is an unsupervised, iterative clustering algorithm. It partitions $n$ data points into $K$ distinct clusters.\n\n*Use for Lossy Compression (e.g., Image):*\n1.  The algorithm treats the RGB values of $N$ pixels in an image as data points.\n2.  K-Means is run to find $K$ centroids (cluster centers) in the 3D RGB color space.\n3.  The image is compressed by replacing the original color of every pixel with the color of its nearest centroid.\n4.  The output image uses only $K$ colors instead of $N$ unique colors, achieving compression at the cost of color fidelity (lossy).",
-                "attempted": true
-            },
-            {
-                "question": "Discuss the Multilayer Perceptron (MLP) architecture in detail. Explain the role of Activation Functions.",
-                "appearances": 2,
-                "answer": "An MLP is a type of feedforward neural network comprising:\n* *Input Layer:* Receives the feature vector.\n* *One or More Hidden Layers:* Performs complex non-linear transformations on the input.\n* *Output Layer:* Produces the final result (e.g., class probabilities).\n\n*Activation Functions (e.g., ReLU, Softmax):* These are applied to the output of each neuron. Their primary role is to introduce *non-linearity* into the model, allowing the network to learn and model complex relationships and patterns in the data that simple linear models cannot capture.",
-                "attempted": true
-            },
-            {
-                "question": "Outline the uniformed search strategies (BFS and DFS) and discuss a heuristic search strategy like Hill Climbing.",
-                "appearances": 2,
-                "answer": "Search strategies are categorized based on whether they use domain knowledge:\n\n* *Uninformed Search (BFS, DFS):* Uses no information about the goal location. *BFS* explores layer-by-layer (guaranteed to find the shortest path). *DFS* explores deep down one branch before backtracking.\n\n* *Heuristic Search (e.g., Hill Climbing):* Uses a heuristic function, $h(n)$, to estimate the cost from the current node to the goal. *Hill Climbing* is a local search algorithm that continuously moves in the direction of increasing value (uphill) until it reaches a 'peak' or local maximum. It is incomplete and suboptimal, as it can get stuck in local maxima or plateaus.",
-                "attempted": true
-            },
-            {
-                "question": "What is a classification tree? Explain the steps to construct a classification tree.",
-                "appearances": 1,
-                "answer": "A classification tree is a predictive model that uses a set of binary rules to predict a target class. The structure is a flowchart-like tree where internal nodes represent a test on an attribute, branches represent the outcome of the test, and leaf nodes represent the class label.\n\n*Construction Steps (e.g., using ID3/C4.5):\n1.  **Start:* Begin with all training examples at the root node.\n2.  *Select Best Attribute:* Choose the attribute that best splits the data (usually based on maximum *Information Gain* or minimum *Gini Impurity).\n3.  **Split:* Create branches for each value of the chosen attribute.\n4.  *Recurse:* Recursively repeat the process for each branch until all examples in a node belong to the same class or no attributes are left.",
-                "attempted": true
-            },
-            {
-                "question": "Illustrate how Logistic regression is used to solve classification problems and compare it with Linear Regression.",
-                "appearances": 1,
-                "answer": "Logistic Regression is a classification algorithm used to predict the probability of an event. It uses the *Sigmoid (Logistic) function* $\\sigma(z) = \\frac{1}{1+e^{-z}}$ to map the linear output to a probability value between 0 and 1. If the probability is $\\geq 0.5$, it is classified as positive (1); otherwise, negative (0).\n\n*Comparison:\n *Linear Regression:* Predicts a continuous, unbounded output (e.g., house price).\n* *Logistic Regression:* Predicts a discrete, bounded probability (0 to 1) and is used for classification.",
-                "attempted": true
-            }
-        ]
-    },
-    "Data Base Management Systems": {
-        "top_topics": [
-            {
-                "topic": "Normalization and Functional Dependencies (FDs)",
-                "frequency": 4
-            },
-            {
-                "topic": "Transaction Properties (ACID) and Serializability",
-                "frequency": 4
-            },
-            {
-                "topic": "Indexing Structures (B+ Tree/B Tree) and Operations",
-                "frequency": 4
-            },
-            {
-                "topic": "Concurrency Control (2PL, Locking, Deadlock)",
-                "frequency": 4
-            },
-            {
-                "topic": "Database Architecture and Data Models",
-                "frequency": 4
-            },
-            {
-                "topic": "Query Languages (Relational Algebra / Embedded SQL)",
-                "frequency": 4
-            },
-            {
-                "topic": "ER Model and Relational Schema Mapping",
-                "frequency": 4
-            },
-            {
-                "topic": "Hashing (Static/Dynamic) and File Organization",
-                "frequency": 4
-            },
-            {
-                "topic": "Distributed/NoSQL/Security (RBAC, CAP Theorem)",
-                "frequency": 4
-            },
-            {
-                "topic": "Query Processing and Optimization",
-                "frequency": 4
-            }
-        ],
-        "top_questions": [
-            {
-                "question": "What is a transaction? List and explain ACID properties with an example.",
-                "appearances": 3,
-                "answer": "A transaction is a single logical unit of work that accesses and possibly modifies the contents of a database[cite: 920, 1194]. It is defined by the following four desirable properties, collectively known as *ACID[cite: 920, 1021, 1194]:\n\n1.  **Atomicity:* The transaction must either be executed entirely (committed) or not at all (aborted). There is no intermediate state[cite: 1021, 1194].\n2.  *Consistency:* The transaction must bring the database from one valid state to another. It ensures that any constraints (e.g., referential integrity) are satisfied[cite: 1021, 1194].\n3.  *Isolation:* The execution of concurrent transactions should be isolated from each other, meaning each transaction must be unaware of other transactions running concurrently[cite: 1021, 1194]. The final result is equivalent to some serial execution.\n4.  *Durability:* Once a transaction is committed, its changes must permanently persist in the database, even if there is a system failure[cite: 1021, 1194]."
-            },
-            {
-                "question": "Outline the two-phase locking protocol (2PL) and how it guarantees serializability.",
-                "appearances": 2,
-                "answer": "The Two-Phase Locking (2PL) protocol is a strict concurrency control method that ensures conflict serializability[cite: 1068]. A transaction is said to follow the 2PL protocol if all locking operations precede the first unlock operation, dividing the transaction's execution into two distinct phases[cite: 1197]:\n\n1.  *Growing Phase:* The transaction is allowed to obtain locks (shared or exclusive) but cannot release any locks. This continues until the transaction acquires its final lock[cite: 1068, 1197].\n2.  *Shrinking Phase:* The transaction is allowed to release locks but cannot obtain any new locks. This continues until the transaction commits or aborts[cite: 1068, 1197].\n\nThe protocol ensures that any schedule produced by a set of concurrent 2PL transactions is guaranteed to be conflict serializable. This is because the protocol prevents cycles from forming in the precedence (dependency) graph, which is the necessary and sufficient condition for conflict serializability[cite: 1068]."
-            },
-            {
-                "question": "Outline B tree index and B+ tree index, and list the advantages of B+ tree indexing.",
-                "appearances": 3,
-                "answer": "Both B-Trees and B+ Trees are height-balanced tree structures used for disk-based indexing[cite: 1204]. A *B-Tree* stores both keys and data pointers in all internal and leaf nodes[cite: 1204]. A *B+ Tree* is a variation where keys are stored in internal nodes only for indexing, and all data pointers are stored exclusively at the leaf nodes[cite: 958, 1025, 1204]. The leaf nodes of a B+ Tree are linked sequentially to allow ordered traversal [cite: 958].\n\n*Advantages of B+ Tree Indexing[cite: 822]:\n\n1.  **Faster Search:* Since internal nodes only store keys, more keys fit per disk block. This results in a shallower tree height and fewer disk I/Os for searching any record.\n2.  *Efficient Range Queries:* The linked list structure of the leaf nodes allows for easy and highly efficient sequential traversal of data records in sorted order, which is ideal for range searches.\n3.  *Uniform Access Time:* All data pointers reside at the leaf level, ensuring that the access time for any record is nearly uniform and optimal."
-            },
-            {
-                "question": "Why is Boyce-Codd Normal Form (BCNF) preferred over Third Normal Form (3NF)?",
-                "appearances": 1,
-                "answer": "Boyce-Codd Normal Form (BCNF) is generally preferred over Third Normal Form (3NF) because it eliminates a specific type of redundancy that 3NF may still permit[cite: 918]. While 3NF addresses transitive dependencies and partially functional dependencies on non-prime attributes, BCNF is a stricter form[cite: 918].\n\nBCNF requires that for every nontrivial functional dependency $X \\rightarrow Y$, $X$ must be a superkey of the relation. This distinction is crucial because BCNF catches cases where a non-prime attribute determines another key or a part of a key, a condition not explicitly prevented by 3NF. Adhering to BCNF typically results in a decomposition that is more lossless and dependency-preserving than 3NF, leading to a more consistent and less redundant database design[cite: 918]."
-            },
-            {
-                "question": "Explain the purpose of Role Based Access Control (RBAC) in a database.",
-                "appearances": 3,
-                "answer": "Role-Based Access Control (RBAC) is a non-discretionary access control model designed to simplify the management of user permissions within a database system[cite: 860, 967, 1220]. Under RBAC, privileges (like SELECT, INSERT) are assigned to *roles, and then users are assigned to those roles[cite: 860].\n\nPurpose and Benefits:\n\n1.  **Simplified Management:* It drastically reduces the complexity of security administration. Instead of managing individual permissions for hundreds of users, administrators manage a smaller set of roles.\n2.  *Principle of Least Privilege:* Users only receive the privileges necessary to perform the functions of their assigned role, enhancing overall database security by limiting potential misuse[cite: 860].\n3.  *Consistency and Auditing:* Security policies are defined centrally at the role level, ensuring consistency across users and making security auditing and compliance checks significantly easier[cite: 860]."
-            },
-            {
-                "question": "Differentiate between a File Processing System and a Database Processing System.",
-                "appearances": 1,
-                "answer": "The File Processing System (FPS) is an older approach where data is stored in separate, isolated files, managed by individual application programs[cite: 913]. The Database Management System (DBMS) is a modern, centralized approach where a collection of interrelated data and a set of programs manage data access and consistency[cite: 913].\n\n*Key Differences:\n\n1.  **Data Redundancy:* FPS suffers from high data redundancy and inconsistency as data is duplicated across multiple files. DBMS minimizes redundancy by storing data centrally[cite: 913].\n2.  *Data Isolation:* Data is highly isolated in FPS, requiring custom code to combine data from different files. DBMS provides a centralized view and promotes data sharing[cite: 913].\n3.  *Data Integrity:* In FPS, integrity constraints must be manually enforced by application code. DBMS provides built-in mechanisms (e.g., domain integrity, foreign keys) to enforce data integrity[cite: 913, 935].\n4.  *Concurrency:* FPS provides minimal or no concurrent access control. DBMS has robust mechanisms (like locking and 2PL) to manage concurrent transactions safely[cite: 913]."
-            }
-        ]
-    },
-    "Object Oriented Programming through Java": {
-        "top_topics": [
-            {
-                "topic": "Multithreading and Thread Life Cycle",
-                "frequency": 3
-            },
-            {
-                "topic": "Abstraction and Abstract Classes",
-                "frequency": 3
-            },
-            {
-                "topic": "Exception Handling (try-catch-finally)",
-                "frequency": 3
-            },
-            {
-                "topic": "Interfaces and Multiple Inheritance",
-                "frequency": 3
-            },
-            {
-                "topic": "JVM Architecture and Bytecode",
-                "frequency": 3
-            },
-            {
-                "topic": "I/O Stream Classes (Byte vs Character)",
-                "frequency": 3
-            },
-            {
-                "topic": "Collections Framework - List/Map/Set",
-                "frequency": 3
-            },
-            {
-                "topic": "Generics and Iteration/Comparison",
-                "frequency": 2
-            },
-            {
-                "topic": "Applets and GUI (Layout Managers)",
-                "frequency": 2
-            },
-            {
-                "topic": "Concurrency Primitives (wait/notify, synchronization)",
-                "frequency": 1
-            }
-        ],
-        "top_questions": [
-            {
-                "question": "Describe the different ways to create threads in Java. Explain which method is generally more suitable.",
-                "appearances": 3,
-                "answer": "A Java program can implement multithreading using two primary mechanisms. The first method is to *extend the java.lang.Thread class. This is straightforward but limits the subclass from extending any other class due to Java's single inheritance restriction.\nThe second, and generally more flexible approach, is to **implement the java.lang.Runnable interface*. This decouples the thread management from the task logic, allowing the class to inherit from a different parent class while still defining the code to be run in a separate thread.\nImplementing the Runnable interface is often preferred as it adheres to better object-oriented design principles and ensures the thread's behavior is separated from the thread's identity, promoting better code reuse and maintenance."
-            },
-            {
-                "question": "Explain the significance of the Java Virtual Machine (JVM) in Java Architecture and the role of Bytecode.",
-                "appearances": 3,
-                "answer": "The JVM is the abstract computing machine that enables Java programs to run on any platform. It acts as an interpreter, reading and executing the platform-independent *Bytecode*. When a Java source file is compiled, it is translated into this intermediate Bytecode, which is stored in a .class file.\nThe JVM executes this Bytecode by translating it into native machine instructions specific to the underlying operating system and hardware during runtime. This 'Write Once, Run Anywhere' capability is Java's core advantage, as it shields the program from the complexities of the hardware environment. The JVM also handles critical runtime services like memory management (garbage collection) and security."
-            },
-            {
-                "question": "Define an interface. How can an interface be used to support the concept of multiple inheritance in Java?",
-                "appearances": 3,
-                "answer": "An interface in Java is a blueprint of a class. It contains abstract methods (methods without a body) and constant fields. It is a tool for achieving total abstraction and defining a contract for classes that implement it.\nWhile Java does not support class-based multiple inheritance to avoid the diamond problem, it allows a class to *implement multiple interfaces*. By implementing several interfaces, a class inherits the abstract method signatures from all of them, thereby committing to provide concrete implementations for the methods of multiple 'parent' types. This mechanism achieves the effect of multiple inheritance of type (or behavior), allowing an object to be treated as an instance of all implemented interfaces."
-            },
-            {
-                "question": "Explain the concept of Abstraction using Abstract Classes and Abstract Methods. Provide a suitable example.",
-                "appearances": 3,
-                "answer": "Abstraction is one of the core principles of OOP, focusing on showing only essential information and hiding the complex implementation details. In Java, this is primarily achieved using *abstract classes* and *abstract methods*. An abstract class is a class that is declared with the abstract keyword and may contain both abstract and concrete (implemented) methods; it cannot be instantiated.\nAn abstract method is a method declared without an implementation body; any concrete subclass must provide an implementation for all inherited abstract methods. This forces a hierarchy where common methods are defined at the abstract level, but their specific behavior is left to the concrete subclasses, enforcing a structure while hiding implementation complexity."
-            },
-            {
-                "question": "How is exception handling done in Java? Describe the role of try, catch, and finally blocks.",
-                "appearances": 3,
-                "answer": "Exception handling in Java is a mechanism to deal with runtime errors, allowing the program to continue execution gracefully instead of crashing. The process involves placing the code that might generate an exception within a *try block. If an exception occurs, the execution immediately jumps to the corresponding **catch block, where the exception is caught and handled (e.g., logging the error, displaying a user message).\nRegardless of whether an exception was thrown or caught, the code inside the **finally block* will always execute. The finally block is typically used for cleanup operations such as closing file streams or database connections, ensuring resources are released even in the event of failure."
-            },
-            {
-                "question": "Differentiate between Byte Streams and Character Streams in Java I/O. List some of the common classes in each type.",
-                "appearances": 3,
-                "answer": "Java's I/O system is divided into two major hierarchies based on the data type they handle. *Byte Streams* are used to perform input and output of 8-bit bytes and are suitable for handling binary data such as images, audio files, or any raw byte data. Classes like FileInputStream and FileOutputStream belong to this category.\n*Character Streams*, on the other hand, are designed to handle 16-bit Unicode characters. They are ideal for text-based data and automatically handle character encoding conversions, making them easier to use for internationalized text. Classes such as FileReader and FileWriter are part of the character stream hierarchy.\nThe use of character streams is preferred over byte streams when dealing with text data for better portability and correctness."
-            },
-            {
-                "question": "Compare and contrast the three fundamental implementations of the List interface in the Collections Framework: ArrayList, LinkedList, and Vector.",
-                "appearances": 3,
-                "answer": "All three classes implement the List interface, maintaining insertion order and allowing duplicate elements.\n*ArrayList* uses a dynamically resizable array for storage, making element access (getting by index) extremely fast ($O(1)$), but insertion or deletion in the middle is slow ($O(n)$) as elements must be shifted.\n*LinkedList* uses a doubly linked list, which makes insertion and deletion faster ($O(1)$) by changing pointer references, but random access is slow ($O(n)$) as it must traverse the list.\n*Vector* is similar to ArrayList in structure but is *synchronized* (thread-safe), which makes it slower in single-threaded environments, whereas ArrayList and LinkedList are non-synchronized. Vector is generally considered legacy code."
-            },
-            {
-                "question": "Explain the importance of Generics in Java's Collections Framework and how the Iterator interface is used.",
-                "appearances": 2,
-                "answer": "Generics enable the definition of classes, interfaces, and methods that operate on types specified as parameters, promoting type safety at compile time. In collections, Generics allow the compiler to enforce that a collection holds only a specific type of object (e.g., ArrayList<String>). \nThis eliminates the need for explicit type casting and prevents ClassCastException errors that would otherwise occur at runtime, significantly improving code robustness and readability.\nThe *Iterator interface* provides a standard way to traverse any collection. It defines methods like hasNext() to check if there are more elements, next() to retrieve the next element, and remove() to safely delete the current element from the collection, abstracting the underlying collection structure."
-            },
-            {
-                "question": "Explain the Applet life cycle. What is the difference between the init() and start() methods?",
-                "appearances": 2,
-                "answer": "An Applet is a small Java program designed to be embedded within a web page and run in a web browser. It goes through a specific life cycle managed by the browser or Applet viewer, involving five main methods: init(), start(), paint(), stop(), and destroy().\nThe **init() method** is called only once when the Applet is first loaded, typically for initialization tasks like setting up the user interface or loading resources. \nThe **start() method** is called after init() and every time the user revisits the web page containing the applet (e.g., navigating back to the page). The start() method is thus used to begin execution of the Applet's main logic or threads, making it distinct from the one-time initialization of init()."
-            },
-            {
-                "question": "How do concurrency primitives like wait() and notify() provide a mechanism for inter-thread communication and synchronization?",
-                "appearances": 1,
-                "answer": "In multithreaded programming, threads often need to coordinate their actions, ensuring that one thread waits for a certain condition or resource state to be signaled by another. This is achieved using the wait() and notify() methods, which must be called within a synchronized block.\nA thread calls **wait()** to voluntarily release the lock (monitor) on an object and enter a waiting state, pausing its execution until a specific condition is met. This prevents the thread from busy-waiting.\nAnother thread that fulfills the condition calls **notify()** (or notifyAll()) on the same object. This signals the waiting thread(s) that the condition has changed, allowing one (or all) waiting threads to reacquire the lock and resume execution. This mechanism is fundamental to preventing race conditions and ensuring safe collaboration between threads in consumer-producer scenarios."
-            }
-        ]
-    },
-    "Data Structures": {
-        "top_topics": [
-            {
-                "topic": "Linked List Types and Operations (Insertion, Deletion, Search)",
-                "frequency": 4
-            },
-            {
-                "topic": "Graph Algorithms (Dijkstra, Prim's/Kruskal's MST)",
-                "frequency": 4
-            },
-            {
-                "topic": "Tree Traversals (Preorder, Inorder, Postorder)",
-                "frequency": 4
-            },
-            {
-                "topic": "Binary Search Tree (BST) and AVL/B+ Trees",
-                "frequency": 4
-            },
-            {
-                "topic": "Stack and Queue Operations and Applications",
-                "frequency": 3
-            },
-            {
-                "topic": "Sorting Algorithms (Merge, Insertion, Bubble)",
-                "frequency": 3
-            },
-            {
-                "topic": "Searching (Linear vs. Binary Search)",
-                "frequency": 3
-            },
-            {
-                "topic": "Hashing and Collision Resolution (Linear Probing)",
-                "frequency": 3
-            },
-            {
-                "topic": "Graph Traversal (BFS and DFS)",
-                "frequency": 3
-            },
-            {
-                "topic": "Heap Data Structure and Operations (Min/Max Heap)",
-                "frequency": 2
-            }
-        ],
-        "top_questions": [
-            {
-                "question": "Distinguish between Circular Linked List and Doubly Linked List, highlighting their advantages in terms of memory and operation efficiency.",
-                "appearances": 4,
-                "answer": "A *Circular Linked List* is a variation of a singly linked list where the last node points back to the first node, forming a circle. Its advantage lies in efficiently traversing the entire list starting from any node, as there is no NULL terminator. This structure is useful for applications that require a circular loop, like time-sharing CPU scheduling.\nA *Doubly Linked List* has nodes containing two pointers: one pointing to the next node and one pointing to the previous node . This two-way linkage significantly improves the efficiency of insertion and deletion operations, particularly when performed at a given node or its predecessor, as there is no need to traverse from the start. However, it requires more memory per node due to the extra pointer field. Both lists enhance the flexibility of dynamic data management over static arrays."
-            },
-            {
-                "question": "Explain B+ trees in detail. Discuss the algorithm for inserting a node into a B+ tree.",
-                "appearances": 3,
-                "answer": "A B+ Tree is a self-balancing tree structure commonly used for indexing in databases and file systems. Its key feature is that *all data pointers are stored only at the leaf nodes*, while internal nodes contain only key values used for routing the search . All leaf nodes are linked sequentially, forming a sorted list. This structure guarantees fast and efficient sequential access to records, which is crucial for range queries.\nThe insertion algorithm starts by searching for the appropriate leaf node to insert the new key. If the leaf node has space, the key is inserted and the leaf remains sorted. If the leaf is full, it is split into two, and the median key is copied (not moved) up to the parent node. If the parent is also full, the splitting process propagates upwards towards the root, ensuring the tree remains balanced and the height is minimized."
-            },
-            {
-                "question": "Write the algorithm for Push and Pop operations on a Stack using a Linked List. State the conditions for Overflow and Underflow.",
-                "appearances": 3,
-                "answer": "A Stack can be efficiently implemented using a Singly Linked List where insertion and deletion (Push and Pop) always occur at the *head* (or top) of the list. This operation takes $O(1)$ time. The head pointer acts as the 'Top' of the stack .\n\n- *Push (Insertion):* A new node is created, its data field is set, its next pointer is set to point to the current head, and the head pointer is updated to point to the new node.\n- *Pop (Deletion):* The data from the head node is retrieved, the head pointer is moved to the next node in the list, and the old head node is de-allocated.\n- *Overflow:* In a Linked List implementation, *Overflow* theoretically never occurs as memory is dynamically allocated. However, it may occur if the system runs out of available heap memory.\n- *Underflow:* *Underflow* occurs when an attempt is made to Pop an element from an empty stack, which is detected when the head pointer is NULL."
-            },
-            {
-                "question": "Outline the steps in Dijkstra's shortest path algorithm. Explain its application and complexity.",
-                "appearances": 3,
-                "answer": "Dijkstra's algorithm is a greedy algorithm used to find the shortest path from a single source node to all other nodes in a graph with non-negative edge weights. The algorithm maintains a set of visited nodes and an array of shortest distances from the source to every other node, initialized to infinity.\n\n1.  Initialize all distances to infinity and the source distance to zero.\n2.  Select the unvisited node with the smallest distance and mark it as visited.\n3.  For all neighbors of the current node, update their distance if a shorter path is found through the current node.\n4.  Repeat steps 2 and 3 until all nodes are visited.\n\nIts main application is in network routing protocols to find the fastest path for data packets. The time complexity is typically $O((V+E) \\log V)$ when implemented efficiently using a Fibonacci Heap, or $O(E \\log V)$ using a binary heap, where $V$ is the number of vertices and $E$ is the number of edges."
-            },
-            {
-                "question": "Explain the three methods of traversing a Binary Tree: Preorder, Inorder, and Postorder.",
-                "appearances": 3,
-                "answer": "Binary Tree traversal refers to the process of visiting each node in the tree exactly once. The three primary methods are defined recursively, based on the order in which the root (R), left sub-tree (L), and right sub-tree (R) are processed.\n\n1.  *Inorder Traversal (L-R-R):* Visits the Left subtree, then the Root node, and finally the Right subtree. This traversal is significant because for a Binary Search Tree (BST), it visits the nodes in non-decreasing (sorted) order.\n2.  *Preorder Traversal (R-L-R):* Visits the Root node first, then the Left subtree, and finally the Right subtree. This traversal is often used to create a copy of the tree or to obtain an expression prefix form.\n3.  *Postorder Traversal (L-R-R):* Visits the Left subtree, then the Right subtree, and finally the Root node. This traversal is commonly used to delete the tree, as the children are removed before their parent ."
-            },
-            {
-                "question": "Write the Merge Sort algorithm and show how it arranges an array in sorted order. Analyze the complexity of the algorithm.",
-                "appearances": 3,
-                "answer": "Merge Sort is an efficient, comparison-based sorting algorithm that operates using the *Divide and Conquer* paradigm. The algorithm recursively divides the array into two halves until each subarray contains only one element (which is trivially sorted). The crucial step is the *Merge* operation, which combines two sorted subarrays back into a single sorted array.\n\n*Algorithm Steps:\n1.  **Divide:* Recursively divide the array into two halves until the size is 1.\n2.  *Conquer/Merge:* Merge the two smaller sorted subarrays to produce a new sorted subarray.\n\nThe time complexity of Merge Sort is $O(N \\log N)$ in all cases (worst, average, and best). This is because the dividing step takes $\\log N$ time, and the merging step involves traversing all $N$ elements once at each level of recursion . Due to its predictable performance and stability, it is widely favored for external sorting."
-            },
-            {
-                "question": "Discuss the common collision resolution strategies used in closed hashing systems, specifically explaining Linear Probing.",
-                "appearances": 3,
-                "answer": "In closed hashing (or open addressing), all data records are stored directly within the hash table itself. A *collision* occurs when a hash function maps two or more different keys to the same index. The collision resolution strategy determines how to find an empty slot for the new key.\n\n*Linear Probing* is the simplest open addressing technique. When a collision occurs at index $i$, the algorithm linearly searches for the next available empty slot at indices $i+1, i+2, i+3$, and so on (modulo table size). The search stops when an empty slot is found or the table is full. While simple, it suffers from a phenomenon called *primary clustering*, where long sequences of occupied slots form, leading to increased search and insertion times for keys that hash into or near the cluster."
-            },
-            {
-                "question": "What is a Heap? Outline the properties of a Heap. Explain the insertion operation in a Min Heap.",
-                "appearances": 2,
-                "answer": "A Heap is a specialized tree-based data structure that satisfies the *Heap Property. It is always a **Complete Binary Tree, meaning all levels are fully filled except possibly the last level, and all nodes in the last level are as far left as possible. Heaps are mainly used to implement Priority Queues.\n\nThe two main types are:\n1.  **Min Heap Property:* The value of a parent node is always less than or equal to the values of its children.\n2.  *Max Heap Property:* The value of a parent node is always greater than or equal to the values of its children.\n\n*Min Heap Insertion:* A new element is always inserted at the next available position at the bottom-most, left-most level of the tree. To maintain the Min Heap property, the new element is compared with its parent. If the new element is smaller than its parent, they are swapped (a process called *percolate up* or *heapify up*). This swapping continues until the new element is greater than its parent or it reaches the root of the heap."
-            }
-        ]
-    },
-    "Computer Networks": {
-        "top_topics": [
-            {
-                "topic": "Network Layer Routing Protocols (Distance Vector, Link State, BGP)",
-                "frequency": 4
-            },
-            {
-                "topic": "Transport Layer Congestion and Flow Control (TCP/UDP, RED)",
-                "frequency": 4
-            },
-            {
-                "topic": "IP Addressing, Subnetting, and CIDR",
-                "frequency": 4
-            },
-            {
-                "topic": "Data Link Layer Mechanisms (Framing, Flow Control, Error Control/CRC)",
-                "frequency": 4
-            },
-            {
-                "topic": "Layered Architectures (OSI and TCP/IP Model)",
-                "frequency": 4
-            },
-            {
-                "topic": "MAC Layer Protocols (CSMA/CD, Wireless LAN 802.11)",
-                "frequency": 3
-            },
-            {
-                "topic": "Application Layer Protocols (DNS, SMTP, FTP)",
-                "frequency": 3
-            },
-            {
-                "topic": "Network Layer Support Protocols (ARP, RARP, ICMP, DHCP)",
-                "frequency": 3
-            },
-            {
-                "topic": "Quality of Service (QoS) and Traffic Management",
-                "frequency": 2
-            },
-            {
-                "topic": "Error Detection and Correction Techniques (Hamming Code, CRC)",
-                "frequency": 2
-            }
-        ],
-        "top_questions": [
-            {
-                "question": "Explain the OSI Reference Model with a neat diagram. Discuss how it relates to the TCP/IP model.",
-                "appearances": 4,
-                "answer": "The OSI (Open Systems Interconnection) Reference Model is a conceptual framework that standardizes the functions of a telecommunication or computing system into seven distinct layers, promoting compatibility between different products and software. Starting from the bottom, these layers are Physical, Data Link, Network, Transport, Session, Presentation, and Application. Each layer performs specific duties, such as routing at the Network layer and process-to-process communication at the Transport layer . The model is vital for understanding network communication, as it defines the services that each layer provides to the layer above it.\nThe TCP/IP model is a simpler, four-layer model (Network Access, Internet, Transport, and Application) that is the foundation of the modern internet. It combines the functionalities of the OSI's top layers into its Application layer and merges the Physical and Data Link layers into the Network Access layer. While the OSI model is a detailed blueprint, the TCP/IP model is a practical implementation, with TCP/IP protocols mapping directly to its architecture."
-            },
-            {
-                "question": "Discuss the congestion control and flow control mechanisms in the Transport Layer, focusing on TCP.",
-                "appearances": 4,
-                "answer": "Congestion control in the Transport Layer, primarily handled by TCP, refers to the mechanisms used to prevent network performance degradation when the network is overloaded with too much traffic. TCP employs a combination of algorithms, including slow start, congestion avoidance, fast retransmit, and fast recovery, to dynamically adjust the sending rate of segments. For instance, in slow start, the sender gradually increases the window size after a connection is established, while congestion avoidance switches to a linear increase to prevent excessive data injection. If congestion is detected (often by a timeout or duplicate ACKs), the window size is aggressively reduced to relieve the network.\nFlow control, conversely, is a point-to-point mechanism ensuring that the sender does not overwhelm the receiver's buffer. TCP uses a sliding window protocol where the receiver advertises its available buffer space (the receive window) in the acknowledgment packets. The sender is then restricted from transmitting more data than the receiver's current window size. This guarantees reliable data transfer by preventing data loss due to buffer overrun at the receiving end."
-            },
-            {
-                "question": "Explain Link State Routing in detail, including the steps in Dijkstra's algorithm.",
-                "appearances": 4,
-                "answer": "Link State Routing is an intra-domain routing protocol where every router independently constructs a complete map of the network topology before calculating the shortest path. This is achieved by each router exchanging Link State Advertisements (LSAs), which contain the state of its directly connected links, with all other routers in the domain. The routers flood the LSAs across the network, ensuring every router has an identical, synchronized database of the topology.\n\nOnce the database is stable, each router uses *Dijkstra's shortest path algorithm* to compute the shortest path tree from itself to every other node. The steps are:\n1.  Initialize a set of 'known' nodes with the starting router.\n2.  Assign a distance value to all nodes (zero for the starting node, infinity for others).\n3.  Iteratively select the 'unknown' node with the smallest distance value and add it to the 'known' set.\n4.  Update the distance values of its neighbors if a shorter path is found through the newly 'known' node. This process continues until all nodes are in the 'known' set, resulting in the shortest path to all destinations ."
-            },
-            {
-                "question": "Discuss Classful and Classless IP addressing. What is the need for subnetting and how is it done using CIDR?",
-                "appearances": 4,
-                "answer": "Classful IP addressing divides the IPv4 address space into five classes (A, B, C, D, E) based on the first few bits of the address, with fixed boundaries between the network ID and host ID. This system was highly inefficient and wasteful of the available address space, especially for organizations that needed a size between Class B and Class C.\n*Classless Inter-Domain Routing (CIDR)* replaced this by introducing variable-length subnet masking (VLSM). In CIDR, the address is written with a suffix that explicitly states the number of bits in the network part (e.g., 192.168.1.0/24). This allows for much more flexible and efficient allocation of IP addresses, as network boundaries are no longer fixed to the old class divisions.\n\n*Subnetting* is necessary to divide a large, single network into smaller, more manageable sub-networks (subnets). This division reduces network congestion, enhances security by isolating traffic, and improves administrative efficiency. CIDR facilitates this by allowing an organization to take a block of addresses (like a /24) and further subdivide it (e.g., into two /25s or four /26s), ensuring optimal utilization of the limited IPv4 address pool."
-            },
-            {
-                "question": "Explain the design issues associated with framing and the flow control mechanism in the Data Link Layer.",
-                "appearances": 4,
-                "answer": "The Data Link Layer is responsible for transforming the raw data transmission facility into a reliable link. *Framing* is a primary design issue, which involves dividing the stream of bits from the network layer into discrete units called frames. The receiver must be able to identify the beginning and end of a frame to process it correctly. Techniques used include character counting (vulnerable to errors), byte stuffing (using special flag characters), and bit stuffing (using bit patterns to delineate frames), all ensuring that the payload data does not interfere with the frame boundaries.\n\n*Flow control* in the Data Link Layer is used to prevent a fast sender from overrunning a slow receiver. If the sender transmits data at a much higher rate than the receiver can process, the receiver's buffer will overflow, leading to data loss. This layer implements mechanisms like the *Stop-and-Wait* protocol or the *Sliding Window* protocol. In sliding window, the sender can transmit multiple frames before receiving an acknowledgment, increasing efficiency, but it must ensure the number of outstanding unacknowledged frames does not exceed the receiver's window size, thereby managing the data flow."
-            },
-            {
-                "question": "Differentiate between Distance Vector and Link State Routing algorithms, discussing their strengths and weaknesses.",
-                "appearances": 4,
-                "answer": "Distance Vector and Link State are fundamental routing algorithm types used in the Network Layer.\n\n*Distance Vector Routing* (e.g., RIP) operates based on exchanging distance vectors (tables) with immediate neighbors. Each router periodically sends its entire routing table, showing the cost and next hop to every known destination. Its main strength is simplicity and low overhead for small networks. However, its weakness is the *Count-to-Infinity Problem, which can lead to slow convergence and routing loops when the path cost increases, taking a long time to propagate the bad news throughout the network.\n\nLink State Routing* (e.g., OSPF) requires every router to maintain a complete map of the entire network topology. This is achieved by exchanging small Link State Advertisements (LSAs) with all other routers. Its strength lies in faster convergence and being loop-free, as routers have the full picture. The primary weakness is the higher computational complexity required to run Dijkstra's algorithm and the higher memory/bandwidth usage to store and flood the complete topology database."
-            },
-            {
-                "question": "Describe the operation of the 802.11 MAC layer. How does CSMA/CA handle medium access in Wireless Networks?",
-                "appearances": 3,
-                "answer": "The 802.11 standard defines the MAC layer for Wireless Local Area Networks (WLANs). It uses a mechanism called *Carrier Sense Multiple Access with Collision Avoidance (CSMA/CA)* instead of CSMA/CD, as collision detection is difficult in wireless environments (a station cannot simultaneously transmit and listen for its own collision). In CSMA/CA, a station first senses the medium. If it is idle, it waits for a short period (DIFS) and then transmits. If the medium is busy, the station defers its transmission.\n\nTo explicitly avoid collisions, a virtual carrier sense mechanism using *RTS (Request To Send)* and *CTS (Clear To Send)* frames is often used. The sender transmits an RTS frame; the access point or destination station replies with a CTS frame, which implicitly informs all other stations in the range to keep quiet for the duration of the data transmission. This solves the *Hidden Node Problem* where two stations cannot hear each other but can both transmit to a third station (the Access Point), thus causing a collision."
-            },
-            {
-                "question": "Explain the working of Naïve Bayes' Classifier and discuss the role of Bayes' Theorem in it.",
-                "appearances": 3,
-                "answer": "The Naïve Bayes' Classifier is a simple but highly effective probabilistic machine learning algorithm used for classification tasks. It is based on the application of Bayes' Theorem with a strong, simplifying assumption: that all features are conditionally independent of each other given the class label. This 'naïve' independence assumption makes the computation feasible, especially for large datasets, by turning a complex joint probability calculation into a straightforward multiplication of marginal probabilities.\n\n*Bayes' Theorem* is mathematically represented as: $P(A|B) = \\frac{P(B|A) \\cdot P(A)}{P(B)}$. In the context of classification, this is used to calculate the posterior probability $P(\\text{Class} | \\text{Features})$. The classifier calculates $P(\\text{Features} | \\text{Class})$ for each class, which is the likelihood of the features given the class, multiplied by the prior probability of the class $P(\\text{Class})$. The class with the highest resulting posterior probability is the predicted class label. This theorem provides the mathematical framework for updating the probability of a hypothesis (the class) as new evidence (the features) becomes available."
-            },
-            {
-                "question": "Explain the purpose of ARP and RARP protocols in the context of network addressing.",
-                "appearances": 3,
-                "answer": "ARP (Address Resolution Protocol) and RARP (Reverse Address Resolution Protocol) are foundational protocols in the Network and Data Link layers, crucial for mapping between the logical (IP) and physical (MAC) addresses necessary for local network communication.\n\n*ARP* is used to find the MAC address corresponding to a known IP address. When a device needs to send a packet to another device on the same local network and only knows its IP, it broadcasts an ARP Request containing the target IP address. All devices on the segment receive the request, but only the device with the matching IP address replies with an ARP Reply, which contains its MAC address. This MAC address is then cached by the requesting device for future use. The purpose is essential for delivery within a network segment.\n\n*RARP* is the inverse of ARP. It was historically used by diskless workstations to determine their own IP address when they only knew their MAC address. The station would broadcast an RARP Request containing its MAC address, and an RARP server on the network would look up the corresponding IP address and send it back. RARP is largely obsolete now, replaced by more modern protocols like DHCP (Dynamic Host Configuration Protocol) which provide more comprehensive network configuration services."
-            },
-            {
-                "question": "Describe the fundamental operation of BGP (Border Gateway Protocol) in exchanging routing information between Autonomous Systems (AS).",
-                "appearances": 3,
-                "answer": "BGP is the de facto standard exterior gateway protocol used for routing between different Autonomous Systems (AS) on the internet. It is a *Path Vector Routing* protocol, meaning it doesn't just exchange path costs but also includes the entire path (a list of AS numbers) that a route has traversed. This path information is crucial for implementing policy-based routing and preventing routing loops between ASes.\n\nBGP sessions are established over TCP connections (port 179) between routers, which are known as BGP peers. These peers exchange network reachability information (known as NLRI, Network Layer Reachability Information). Unlike intra-AS protocols that prioritize speed/cost, BGP allows administrators to enforce complex routing policies based on business relationships, traffic engineering, and security requirements. For example, an AS can specify that traffic to a certain destination should only pass through a preferred neighboring AS, making BGP highly scalable and flexible for the complex structure of the global internet."
-            }
-        ]
-    }
+  "Operating Systems": {
+    "top_topics": [
+      {
+        "topic": "paging",
+        "frequency": 9
+      },
+      {
+        "topic": "system calls",
+        "frequency": 8
+      },
+      {
+        "topic": "system protection",
+        "frequency": 8
+      },
+      {
+        "topic": "semaphores",
+        "frequency": 8
+      },
+      {
+        "topic": "segmentation",
+        "frequency": 5
+      },
+      {
+        "topic": "swapping",
+        "frequency": 5
+      },
+      {
+        "topic": "page replacement",
+        "frequency": 5
+      },
+      {
+        "topic": "demand paging",
+        "frequency": 4
+      },
+      {
+        "topic": "disk scheduling",
+        "frequency": 4
+      },
+      {
+        "topic": "scheduling algorithms",
+        "frequency": 4
+      }
+    ],
+    "top_questions": [
+      {
+        "question": "What are the various components of Operating System Structure?",
+        "appearances": 2,
+        "answer": "The structure of an operating system typically includes several key components that work together to manage computer hardware and provide an environment for program execution. These components can be broadly categorized as follows:\n\n*   **Kernel**: This is the core of the operating system, residing directly on the hardware. It contains fundamental functionalities such as interrupt handlers and low-level dispatching mechanisms.\n*   **System-Call Interface**: This layer provides the means for user programs to request services from the kernel.\n*   **Process Management Components**: These handle the creation, termination, and scheduling of processes and threads. This includes CPU scheduling and signal handling.\n*   **Memory Management Components**: Responsible for managing the computer's memory, including tracking usage, allocating and deallocating space, and handling virtual memory, paging, and page replacement.\n*   **File System Management Components**: These manage the organization and access to files and directories on storage devices. This includes various file systems, a Virtual File System (VFS) layer, and device drivers for storage media like disks and tapes.\n*   **I/O System Components**: These manage input/output operations, encompassing device drivers for various hardware (e.g., network, block, and character devices), I/O scheduling, and interrupt handling.\n*   **System Programs**: These are utilities that provide a convenient environment for program development and execution. Examples include programs for file management (creating, deleting, copying, renaming files and directories), status information, file modification (text editors), programming language support (compilers, assemblers, debuggers), program loading and execution, communications, and background services (daemons).\n*   **Protection and Security Components**: These implement measures to control access of processes or users to system resources and defend the computer system from external or internal attacks.\n*   **Error Detection Components**: These are responsible for identifying and handling errors within the system.",
+        "attempted": true
+      },
+      {
+        "question": "What are system calls?",
+        "appearances": 2,
+        "answer": "System calls provide an interface to the services offered by an operating system. They allow user programs to access and manage computer resources such as processes, files, and devices.\n\nWhen a user program requires a system service, it executes a trap instruction to transfer control from user mode to kernel mode, entering the operating system. The operating system then identifies the requested service by inspecting parameters, performs the necessary operation, and returns control to the instruction following the system call. While similar to a procedure call, system calls specifically enter the kernel.\n\nApplication programmers typically interact with an Application Programming Interface (API), which then invokes the underlying system calls on their behalf. Parameters for system calls can be passed in registers, stored in a memory block with its address passed in a register, or pushed onto the stack.",
+        "attempted": true
+      },
+      {
+        "question": "What is System Protection?",
+        "appearances": 2,
+        "answer": "System protection refers to a mechanism that controls the access of programs, processes, or users to the resources defined by a computer system. This mechanism provides a means for specifying the controls to be imposed and for enforcing them. Its purpose is to ensure that only processes with proper authorization from the operating system can operate on resources such as memory segments, the CPU, and files.\n\nProtection can also enhance reliability by detecting latent errors at the interfaces between component subsystems, which can prevent a malfunctioning subsystem from contaminating a healthy one. A protection-oriented system distinguishes between authorized and unauthorized usage of resources. The role of protection is to enforce policies that govern resource use.",
+        "attempted": true
+      },
+      {
+        "question": "How operating system handles system calls?",
+        "appearances": 2,
+        "answer": "When a user program requires a service from the operating system, it invokes a system call. This process typically begins with the program preparing parameters for the call, which can be passed in registers, stored in a memory block with its address passed in a register, or pushed onto the stack.\n\nA library procedure, often written in assembly language, is commonly used to facilitate this. This procedure places the system-call number in a location the operating system expects, such as a register. It then executes a special instruction, such as a trap instruction, which acts as a software interrupt.\n\nThis trap instruction transfers control from the user program, running in user mode, to the operating system, switching the CPU to kernel mode. Control is then directed through an interrupt vector to a specific service routine within the operating system. The kernel identifies the requested service by examining the interrupting instruction and the provided parameters.\n\nAfter verifying the parameters for correctness and legality, the operating system executes the requested task. Once the task is completed, the operating system returns control to the user program, resuming execution at the instruction immediately following the system call. The system call may also return status information or specific values to the calling program.",
+        "attempted": true
+      },
+      {
+        "question": "How does semaphores provide solution for IPC?",
+        "appearances": 2,
+        "answer": "Semaphores provide a solution for interprocess communication by acting as a synchronization tool that controls access to shared resources and coordinates process execution. They are integer variables that are accessed only through two atomic operations: `wait()` (also known as `down()`) and `signal()` (also known as `up()`).\n\nSemaphores are used in two primary ways for interprocess communication:\n\n1.  **Mutual Exclusion**: They ensure that only one process or thread can access a critical region of shared code or data at a time, preventing race conditions and chaos. A semaphore initialized to 1, often called a binary semaphore or mutex, is used for this purpose. A process performs a `wait()` operation before entering its critical region and a `signal()` operation after leaving it, guaranteeing exclusive access.\n2.  **Synchronization**: They coordinate the order of events between processes, ensuring that certain actions happen only after specific conditions are met. For example, in the producer-consumer problem, counting semaphores are used to track the number of empty and full slots in a shared buffer. The producer waits for an empty slot before adding an item and signals that a slot is full, while the consumer waits for a full slot before removing an item and signals that a slot is empty. This prevents the producer from writing to a full buffer and the consumer from reading from an empty one.\n\nWhen a process executes a `wait()` operation and the semaphore's value indicates that the resource is not available (e.g., buffer is full, or critical region is occupied), the process can be blocked and placed into a waiting queue associated with that semaphore, rather than busy-waiting. When another process performs a `signal()` operation, a blocked process can be awakened and moved to the ready state, allowing it to proceed. This mechanism helps manage shared resources and dependencies between cooperating processes.",
+        "attempted": true
+      },
+      {
+        "question": "What is Paging? Where does it used?",
+        "appearances": 2,
+        "answer": "Paging is a memory-management technique that allows the physical address space of a process to be non-contiguous. It works by dividing physical memory into fixed-sized blocks called frames and logical memory into blocks of the same size called pages. When a process is ready for execution, its pages are loaded into any available memory frames, either from a file system or the backing store. This approach ensures that the logical address space is completely separate from the physical address space.\n\nPaging is widely used in various operating systems, ranging from those designed for mainframes to those for smartphones. It is also a fundamental technique in most virtual memory systems. Modern computer systems, including multicore systems, utilize paging, and it is particularly relevant for devices like smartphones and tablets that page RAM to flash memory. Some operating systems also employ shared pages to implement shared memory.",
+        "attempted": true
+      },
+      {
+        "question": "What is System Boot?",
+        "appearances": 2,
+        "answer": "System boot refers to the process of starting a computer by loading the operating system kernel. This procedure begins when a computer is powered on or rebooted. A small piece of code, often called the bootstrap program or bootstrap loader, is responsible for locating the kernel, loading it into main memory, and initiating its execution.\n\nThe initial bootstrap program is typically simple and stored in read-only memory (ROM) or firmware. Its tasks include running diagnostics, initializing system components from CPU registers to device controllers and main memory, and eventually starting the operating system. For larger operating systems, a two-step process is common: a tiny bootstrap loader in ROM fetches a more complex boot program from disk, which then loads the entire operating system. Once the kernel is loaded and executing, the system is considered fully booted.",
+        "attempted": true
+      },
+      {
+        "question": "What are Thread Libraries?",
+        "appearances": 2,
+        "answer": "A thread library offers programmers an Application Programming Interface (API) for the creation and management of threads. These libraries can be implemented in two main ways: either entirely in user space without kernel support, where function calls are local, or as a kernel-level library directly supported by the operating system, typically involving system calls for API functions.\n\nCommon thread libraries in use today include POSIX Pthreads, Windows, and Java. Pthreads can be provided as either a user-level or kernel-level library, while the Windows thread library is a kernel-level library. The Java thread API allows direct thread creation and management within Java programs, often implemented using the host operating system's thread library, such as the Windows API on Windows systems or Pthreads on UNIX and Linux systems.",
+        "attempted": true
+      },
+      {
+        "question": "How does a system identify Thrashing and how to eliminate it?",
+        "appearances": 2,
+        "answer": "A system identifies thrashing through several indicators. A process is considered to be thrashing if it spends more time performing paging operations than executing. This condition is characterized by a tremendously high page-fault rate.\n\nThe operating system might observe a significant decrease in CPU utilization. This can lead to a counterproductive response from the CPU scheduler, which, seeing low CPU utilization, attempts to increase the degree of multiprogramming by introducing new processes. This action further intensifies the problem, causing CPU utilization to drop even more sharply and system throughput to plunge.\n\nAnother way to detect thrashing is if the page-fault frequency (PFF) algorithm indicates that certain processes require more memory, but no processes need less. Additionally, if the total demand for frames, calculated as the sum of the working-set sizes for all active processes, exceeds the total number of available frames, thrashing will occur.\n\nTo eliminate thrashing, several strategies can be employed:\n*   **Decrease the degree of multiprogramming:** Once thrashing is detected, reducing the number of processes competing for memory can help restore system performance.\n*   **Use local replacement algorithms:** Implementing local or priority replacement algorithms can prevent one thrashing process from stealing frames from other processes, thereby limiting the spread of thrashing.\n*   **Provide sufficient frames:** A fundamental approach is to ensure that each process is allocated enough frames to accommodate its actively used pages.\n*   **Working-set strategy:** This involves monitoring the working set of each process and allocating it the necessary number of frames. If the total demand for frames exceeds the available physical memory, the operating system may suspend a process, swap its pages to disk, and reallocate its frames to other processes.\n*   **Page-Fault Frequency (PFF) strategy:** This method directly controls the page-fault rate. If a process's page-fault rate exceeds an upper threshold, it is allocated an additional frame. Conversely, if the rate falls below a lower threshold, a frame is removed from the process. If the page-fault rate remains high and no free frames are available, a process might be swapped out to backing store, and its freed frames are then distributed to processes experiencing high page-fault rates.\n*   **Increase physical memory:** The most effective long-term solution is to ensure the system has enough physical memory to hold all active working sets concurrently, thereby preventing thrashing and the need for excessive swapping under typical operating conditions.",
+        "attempted": true
+      },
+      {
+        "question": "What are Memory Mapped Files?",
+        "appearances": 2,
+        "answer": "Memory-mapped files provide a mechanism to logically associate a portion of a file on disk with a region of a process's virtual address space. This allows programs to interact with file data as if it were a large array in memory, using standard memory access operations like pointers for reading and writing, rather than explicit input/output system calls.\n\nWhen a file is memory-mapped, its contents are not necessarily loaded into physical memory all at once. Instead, initial access to the file typically triggers demand paging, where page-sized portions of the file are read from the file system into physical memory only as they are needed. The memory management system implicitly handles the necessary I/O operations.\n\nThis approach simplifies and speeds up file access and usage. It also facilitates data sharing, as multiple processes can concurrently map the same file. Any modifications made by one process to the data in its virtual memory are reflected in the shared file and become visible to other processes mapping the same section. Memory-mapping systems can also support copy-on-write functionality, allowing processes to share a file in read-only mode while creating their own private copies of any data they modify. When a process unmaps the file or exits, any modified data is written back to the disk.",
+        "attempted": true
+      }
+    ]
+  },
+  "Artificial Intelligence and Machine Learning": {
+    "top_topics": [
+      {
+        "topic": "Bayesian Networks and Inference",
+        "frequency": 4
+      },
+      {
+        "topic": "Ensemble Learning (Bagging, Boosting, AdaBoost)",
+        "frequency": 4
+      },
+      {
+        "topic": "Multilayer Perceptron (MLP) Architecture",
+        "frequency": 4
+      },
+      {
+        "topic": "Backpropagation Learning Algorithm",
+        "frequency": 4
+      },
+      {
+        "topic": "Search Strategies (Uninformed/Heuristic)",
+        "frequency": 4
+      },
+      {
+        "topic": "Bayes' Theorem and Naïve Bayes Classifier",
+        "frequency": 4
+      },
+      {
+        "topic": "K-Means Clustering and Numerical Problems",
+        "frequency": 3
+      },
+      {
+        "topic": "Activation Functions (ReLU, Softmax)",
+        "frequency": 4
+      },
+      {
+        "topic": "Constraint Satisfaction Problems (CSP) / Cryptarithmetic",
+        "frequency": 3
+      },
+      {
+        "topic": "Decision Trees and Random Forest",
+        "frequency": 3
+      }
+    ],
+    "top_questions": [
+      {
+        "question": "Explain the steps in the Backpropagation Learning Algorithm. What is its importance in designing neural networks?",
+        "appearances": 2,
+        "answer": "Backpropagation is the primary algorithm used to train Multilayer Perceptrons (MLPs) by minimizing the error rate. The steps are:\n1.  *Forward Pass:* Input data is fed through the network, layer by layer, generating an output.\n2.  *Error Calculation:* The difference between the predicted output and the target output is calculated using a loss function (e.g., Mean Squared Error).\n3.  *Backward Pass:* The error is propagated backward through the network (from output to input).\n4.  *Weight Update:* The partial derivative of the error with respect to each weight (the gradient) is computed, and weights are adjusted using gradient descent to minimize the overall error.",
+        "attempted": true
+      },
+      {
+        "question": "Elaborate on Ensemble Learning and outline the steps in the AdaBoost algorithm with an example.",
+        "appearances": 2,
+        "answer": "Ensemble learning combines predictions from multiple base learners to achieve better predictive performance than a single model. The two main types are Bagging (parallel combination, reduces variance) and Boosting (sequential combination, reduces bias).\n\n*AdaBoost (Adaptive Boosting) Steps:*\n1.  Initialize equal weights for all data points.\n2.  Iteratively train a weak learner (e.g., a shallow decision stump).\n3.  Calculate the error of the weak learner and determine its weight (alpha).\n4.  Increase the weights of the misclassified data points and decrease the weights of the correctly classified points.\n5.  Repeat the process, forcing the next weak learner to focus on the previously misclassified points.\n6.  The final classifier is a weighted majority vote of all the weak learners.",
+        "attempted": true
+      },
+      {
+        "question": "Explain Constraint Satisfaction Problems (CSP) in Artificial Intelligence. Discuss Cryptarithmetic as an example.",
+        "appearances": 2,
+        "answer": "A CSP is defined by a set of *Variables ($X$), a set of **Domains ($D$)* of values for those variables, and a set of *Constraints ($C$)* specifying allowable combinations of values. The goal is to find an assignment of values that satisfies all constraints.\n\n*Cryptarithmetic Example:* In puzzles like CROSS + ROADS = DANGER, the variables are the letters (C, R, O, S, A, D, N, G, E), the domain is the set of digits {0-9}, and the constraints are:\n1.  Each letter must map to a unique digit (All-Diff constraint).\n2.  The leading letters (C, R, D) cannot be zero.\n3.  The rules of columnar addition must hold, including managing the carry bits.",
+        "attempted": true
+      },
+      {
+        "question": "Explain Bayes' Theorem and discuss the working of Naïve Bayes' Classifier.",
+        "appearances": 2,
+        "answer": "Bayes' Theorem provides a way to calculate the conditional probability: $P(A|B) = \\frac{P(B|A) \\cdot P(A)}{P(B)}$.\n\n*Naïve Bayes Classifier:* It is a probabilistic classifier based on Bayes' Theorem, with the 'naive' assumption of *conditional independence* between every pair of features, given the class variable. \n\n*Working:* It calculates the probability of a data point belonging to a class ($P(Class|Features)$) for every possible class. It then classifies the data point into the class with the highest posterior probability.",
+        "attempted": true
+      },
+      {
+        "question": "Elaborate Bayesian networks with an example.",
+        "appearances": 2,
+        "answer": "A Bayesian Network is a probabilistic graphical model that represents a set of random variables and their conditional dependencies as a *Directed Acyclic Graph (DAG). \n\n *Nodes:* Represent random variables (e.g., 'Rain', 'Sprinkler', 'Wet Grass').\n* *Edges:* Represent direct conditional dependency (e.g., an arrow from 'Rain' to 'Wet Grass' means the probability of wet grass depends on rain).\n* *CPT (Conditional Probability Table):* Each node has a CPT quantifying the probability of the node given the state of its parent nodes.",
+        "attempted": true
+      },
+      {
+        "question": "Explain the K-Means Clustering algorithm. Elaborate how it can be used for lossy data compression.",
+        "appearances": 2,
+        "answer": "K-Means is an unsupervised, iterative clustering algorithm. It partitions $n$ data points into $K$ distinct clusters.\n\n*Use for Lossy Compression (e.g., Image):*\n1.  The algorithm treats the RGB values of $N$ pixels in an image as data points.\n2.  K-Means is run to find $K$ centroids (cluster centers) in the 3D RGB color space.\n3.  The image is compressed by replacing the original color of every pixel with the color of its nearest centroid.\n4.  The output image uses only $K$ colors instead of $N$ unique colors, achieving compression at the cost of color fidelity (lossy).",
+        "attempted": true
+      },
+      {
+        "question": "Discuss the Multilayer Perceptron (MLP) architecture in detail. Explain the role of Activation Functions.",
+        "appearances": 2,
+        "answer": "An MLP is a type of feedforward neural network comprising:\n* *Input Layer:* Receives the feature vector.\n* *One or More Hidden Layers:* Performs complex non-linear transformations on the input.\n* *Output Layer:* Produces the final result (e.g., class probabilities).\n\n*Activation Functions (e.g., ReLU, Softmax):* These are applied to the output of each neuron. Their primary role is to introduce *non-linearity* into the model, allowing the network to learn and model complex relationships and patterns in the data that simple linear models cannot capture.",
+        "attempted": true
+      },
+      {
+        "question": "Outline the uniformed search strategies (BFS and DFS) and discuss a heuristic search strategy like Hill Climbing.",
+        "appearances": 2,
+        "answer": "Search strategies are categorized based on whether they use domain knowledge:\n\n* *Uninformed Search (BFS, DFS):* Uses no information about the goal location. *BFS* explores layer-by-layer (guaranteed to find the shortest path). *DFS* explores deep down one branch before backtracking.\n\n* *Heuristic Search (e.g., Hill Climbing):* Uses a heuristic function, $h(n)$, to estimate the cost from the current node to the goal. *Hill Climbing* is a local search algorithm that continuously moves in the direction of increasing value (uphill) until it reaches a 'peak' or local maximum. It is incomplete and suboptimal, as it can get stuck in local maxima or plateaus.",
+        "attempted": true
+      },
+      {
+        "question": "What is a classification tree? Explain the steps to construct a classification tree.",
+        "appearances": 1,
+        "answer": "A classification tree is a predictive model that uses a set of binary rules to predict a target class. The structure is a flowchart-like tree where internal nodes represent a test on an attribute, branches represent the outcome of the test, and leaf nodes represent the class label.\n\n*Construction Steps (e.g., using ID3/C4.5):\n1.  **Start:* Begin with all training examples at the root node.\n2.  *Select Best Attribute:* Choose the attribute that best splits the data (usually based on maximum *Information Gain* or minimum *Gini Impurity).\n3.  **Split:* Create branches for each value of the chosen attribute.\n4.  *Recurse:* Recursively repeat the process for each branch until all examples in a node belong to the same class or no attributes are left.",
+        "attempted": true
+      },
+      {
+        "question": "Illustrate how Logistic regression is used to solve classification problems and compare it with Linear Regression.",
+        "appearances": 1,
+        "answer": "Logistic Regression is a classification algorithm used to predict the probability of an event. It uses the *Sigmoid (Logistic) function* $\\sigma(z) = \\frac{1}{1+e^{-z}}$ to map the linear output to a probability value between 0 and 1. If the probability is $\\geq 0.5$, it is classified as positive (1); otherwise, negative (0).\n\n*Comparison:\n *Linear Regression:* Predicts a continuous, unbounded output (e.g., house price).\n* *Logistic Regression:* Predicts a discrete, bounded probability (0 to 1) and is used for classification.",
+        "attempted": true
+      }
+    ]
+  },
+  "Data Base Management Systems": {
+    "top_topics": [
+      {
+        "topic": "Normalization and Functional Dependencies (FDs)",
+        "frequency": 4
+      },
+      {
+        "topic": "Transaction Properties (ACID) and Serializability",
+        "frequency": 4
+      },
+      {
+        "topic": "Indexing Structures (B+ Tree/B Tree) and Operations",
+        "frequency": 4
+      },
+      {
+        "topic": "Concurrency Control (2PL, Locking, Deadlock)",
+        "frequency": 4
+      },
+      {
+        "topic": "Database Architecture and Data Models",
+        "frequency": 4
+      },
+      {
+        "topic": "Query Languages (Relational Algebra / Embedded SQL)",
+        "frequency": 4
+      },
+      {
+        "topic": "ER Model and Relational Schema Mapping",
+        "frequency": 4
+      },
+      {
+        "topic": "Hashing (Static/Dynamic) and File Organization",
+        "frequency": 4
+      },
+      {
+        "topic": "Distributed/NoSQL/Security (RBAC, CAP Theorem)",
+        "frequency": 4
+      },
+      {
+        "topic": "Query Processing and Optimization",
+        "frequency": 4
+      }
+    ],
+    "top_questions": [
+      {
+        "question": "What is a transaction? List and explain ACID properties with an example.",
+        "appearances": 3,
+        "answer": "A transaction is a single logical unit of work that accesses and possibly modifies the contents of a database[cite: 920, 1194]. It is defined by the following four desirable properties, collectively known as *ACID[cite: 920, 1021, 1194]:\n\n1.  **Atomicity:* The transaction must either be executed entirely (committed) or not at all (aborted). There is no intermediate state[cite: 1021, 1194].\n2.  *Consistency:* The transaction must bring the database from one valid state to another. It ensures that any constraints (e.g., referential integrity) are satisfied[cite: 1021, 1194].\n3.  *Isolation:* The execution of concurrent transactions should be isolated from each other, meaning each transaction must be unaware of other transactions running concurrently[cite: 1021, 1194]. The final result is equivalent to some serial execution.\n4.  *Durability:* Once a transaction is committed, its changes must permanently persist in the database, even if there is a system failure[cite: 1021, 1194]."
+      },
+      {
+        "question": "Outline the two-phase locking protocol (2PL) and how it guarantees serializability.",
+        "appearances": 2,
+        "answer": "The Two-Phase Locking (2PL) protocol is a strict concurrency control method that ensures conflict serializability[cite: 1068]. A transaction is said to follow the 2PL protocol if all locking operations precede the first unlock operation, dividing the transaction's execution into two distinct phases[cite: 1197]:\n\n1.  *Growing Phase:* The transaction is allowed to obtain locks (shared or exclusive) but cannot release any locks. This continues until the transaction acquires its final lock[cite: 1068, 1197].\n2.  *Shrinking Phase:* The transaction is allowed to release locks but cannot obtain any new locks. This continues until the transaction commits or aborts[cite: 1068, 1197].\n\nThe protocol ensures that any schedule produced by a set of concurrent 2PL transactions is guaranteed to be conflict serializable. This is because the protocol prevents cycles from forming in the precedence (dependency) graph, which is the necessary and sufficient condition for conflict serializability[cite: 1068]."
+      },
+      {
+        "question": "Outline B tree index and B+ tree index, and list the advantages of B+ tree indexing.",
+        "appearances": 3,
+        "answer": "Both B-Trees and B+ Trees are height-balanced tree structures used for disk-based indexing[cite: 1204]. A *B-Tree* stores both keys and data pointers in all internal and leaf nodes[cite: 1204]. A *B+ Tree* is a variation where keys are stored in internal nodes only for indexing, and all data pointers are stored exclusively at the leaf nodes[cite: 958, 1025, 1204]. The leaf nodes of a B+ Tree are linked sequentially to allow ordered traversal [cite: 958].\n\n*Advantages of B+ Tree Indexing[cite: 822]:\n\n1.  **Faster Search:* Since internal nodes only store keys, more keys fit per disk block. This results in a shallower tree height and fewer disk I/Os for searching any record.\n2.  *Efficient Range Queries:* The linked list structure of the leaf nodes allows for easy and highly efficient sequential traversal of data records in sorted order, which is ideal for range searches.\n3.  *Uniform Access Time:* All data pointers reside at the leaf level, ensuring that the access time for any record is nearly uniform and optimal."
+      },
+      {
+        "question": "Why is Boyce-Codd Normal Form (BCNF) preferred over Third Normal Form (3NF)?",
+        "appearances": 1,
+        "answer": "Boyce-Codd Normal Form (BCNF) is generally preferred over Third Normal Form (3NF) because it eliminates a specific type of redundancy that 3NF may still permit[cite: 918]. While 3NF addresses transitive dependencies and partially functional dependencies on non-prime attributes, BCNF is a stricter form[cite: 918].\n\nBCNF requires that for every nontrivial functional dependency $X \\rightarrow Y$, $X$ must be a superkey of the relation. This distinction is crucial because BCNF catches cases where a non-prime attribute determines another key or a part of a key, a condition not explicitly prevented by 3NF. Adhering to BCNF typically results in a decomposition that is more lossless and dependency-preserving than 3NF, leading to a more consistent and less redundant database design[cite: 918]."
+      },
+      {
+        "question": "Explain the purpose of Role Based Access Control (RBAC) in a database.",
+        "appearances": 3,
+        "answer": "Role-Based Access Control (RBAC) is a non-discretionary access control model designed to simplify the management of user permissions within a database system[cite: 860, 967, 1220]. Under RBAC, privileges (like SELECT, INSERT) are assigned to *roles, and then users are assigned to those roles[cite: 860].\n\nPurpose and Benefits:\n\n1.  **Simplified Management:* It drastically reduces the complexity of security administration. Instead of managing individual permissions for hundreds of users, administrators manage a smaller set of roles.\n2.  *Principle of Least Privilege:* Users only receive the privileges necessary to perform the functions of their assigned role, enhancing overall database security by limiting potential misuse[cite: 860].\n3.  *Consistency and Auditing:* Security policies are defined centrally at the role level, ensuring consistency across users and making security auditing and compliance checks significantly easier[cite: 860]."
+      },
+      {
+        "question": "Differentiate between a File Processing System and a Database Processing System.",
+        "appearances": 1,
+        "answer": "The File Processing System (FPS) is an older approach where data is stored in separate, isolated files, managed by individual application programs[cite: 913]. The Database Management System (DBMS) is a modern, centralized approach where a collection of interrelated data and a set of programs manage data access and consistency[cite: 913].\n\n*Key Differences:\n\n1.  **Data Redundancy:* FPS suffers from high data redundancy and inconsistency as data is duplicated across multiple files. DBMS minimizes redundancy by storing data centrally[cite: 913].\n2.  *Data Isolation:* Data is highly isolated in FPS, requiring custom code to combine data from different files. DBMS provides a centralized view and promotes data sharing[cite: 913].\n3.  *Data Integrity:* In FPS, integrity constraints must be manually enforced by application code. DBMS provides built-in mechanisms (e.g., domain integrity, foreign keys) to enforce data integrity[cite: 913, 935].\n4.  *Concurrency:* FPS provides minimal or no concurrent access control. DBMS has robust mechanisms (like locking and 2PL) to manage concurrent transactions safely[cite: 913]."
+      }
+    ]
+  },
+  "Object Oriented Programming through Java": {
+    "top_topics": [
+      {
+        "topic": "Multithreading and Thread Life Cycle",
+        "frequency": 3
+      },
+      {
+        "topic": "Abstraction and Abstract Classes",
+        "frequency": 3
+      },
+      {
+        "topic": "Exception Handling (try-catch-finally)",
+        "frequency": 3
+      },
+      {
+        "topic": "Interfaces and Multiple Inheritance",
+        "frequency": 3
+      },
+      {
+        "topic": "JVM Architecture and Bytecode",
+        "frequency": 3
+      },
+      {
+        "topic": "I/O Stream Classes (Byte vs Character)",
+        "frequency": 3
+      },
+      {
+        "topic": "Collections Framework - List/Map/Set",
+        "frequency": 3
+      },
+      {
+        "topic": "Generics and Iteration/Comparison",
+        "frequency": 2
+      },
+      {
+        "topic": "Applets and GUI (Layout Managers)",
+        "frequency": 2
+      },
+      {
+        "topic": "Concurrency Primitives (wait/notify, synchronization)",
+        "frequency": 1
+      }
+    ],
+    "top_questions": [
+      {
+        "question": "Describe the different ways to create threads in Java. Explain which method is generally more suitable.",
+        "appearances": 3,
+        "answer": "A Java program can implement multithreading using two primary mechanisms. The first method is to *extend the java.lang.Thread class. This is straightforward but limits the subclass from extending any other class due to Java's single inheritance restriction.\nThe second, and generally more flexible approach, is to **implement the java.lang.Runnable interface*. This decouples the thread management from the task logic, allowing the class to inherit from a different parent class while still defining the code to be run in a separate thread.\nImplementing the Runnable interface is often preferred as it adheres to better object-oriented design principles and ensures the thread's behavior is separated from the thread's identity, promoting better code reuse and maintenance."
+      },
+      {
+        "question": "Explain the significance of the Java Virtual Machine (JVM) in Java Architecture and the role of Bytecode.",
+        "appearances": 3,
+        "answer": "The JVM is the abstract computing machine that enables Java programs to run on any platform. It acts as an interpreter, reading and executing the platform-independent *Bytecode*. When a Java source file is compiled, it is translated into this intermediate Bytecode, which is stored in a .class file.\nThe JVM executes this Bytecode by translating it into native machine instructions specific to the underlying operating system and hardware during runtime. This 'Write Once, Run Anywhere' capability is Java's core advantage, as it shields the program from the complexities of the hardware environment. The JVM also handles critical runtime services like memory management (garbage collection) and security."
+      },
+      {
+        "question": "Define an interface. How can an interface be used to support the concept of multiple inheritance in Java?",
+        "appearances": 3,
+        "answer": "An interface in Java is a blueprint of a class. It contains abstract methods (methods without a body) and constant fields. It is a tool for achieving total abstraction and defining a contract for classes that implement it.\nWhile Java does not support class-based multiple inheritance to avoid the diamond problem, it allows a class to *implement multiple interfaces*. By implementing several interfaces, a class inherits the abstract method signatures from all of them, thereby committing to provide concrete implementations for the methods of multiple 'parent' types. This mechanism achieves the effect of multiple inheritance of type (or behavior), allowing an object to be treated as an instance of all implemented interfaces."
+      },
+      {
+        "question": "Explain the concept of Abstraction using Abstract Classes and Abstract Methods. Provide a suitable example.",
+        "appearances": 3,
+        "answer": "Abstraction is one of the core principles of OOP, focusing on showing only essential information and hiding the complex implementation details. In Java, this is primarily achieved using *abstract classes* and *abstract methods*. An abstract class is a class that is declared with the abstract keyword and may contain both abstract and concrete (implemented) methods; it cannot be instantiated.\nAn abstract method is a method declared without an implementation body; any concrete subclass must provide an implementation for all inherited abstract methods. This forces a hierarchy where common methods are defined at the abstract level, but their specific behavior is left to the concrete subclasses, enforcing a structure while hiding implementation complexity."
+      },
+      {
+        "question": "How is exception handling done in Java? Describe the role of try, catch, and finally blocks.",
+        "appearances": 3,
+        "answer": "Exception handling in Java is a mechanism to deal with runtime errors, allowing the program to continue execution gracefully instead of crashing. The process involves placing the code that might generate an exception within a *try block. If an exception occurs, the execution immediately jumps to the corresponding **catch block, where the exception is caught and handled (e.g., logging the error, displaying a user message).\nRegardless of whether an exception was thrown or caught, the code inside the **finally block* will always execute. The finally block is typically used for cleanup operations such as closing file streams or database connections, ensuring resources are released even in the event of failure."
+      },
+      {
+        "question": "Differentiate between Byte Streams and Character Streams in Java I/O. List some of the common classes in each type.",
+        "appearances": 3,
+        "answer": "Java's I/O system is divided into two major hierarchies based on the data type they handle. *Byte Streams* are used to perform input and output of 8-bit bytes and are suitable for handling binary data such as images, audio files, or any raw byte data. Classes like FileInputStream and FileOutputStream belong to this category.\n*Character Streams*, on the other hand, are designed to handle 16-bit Unicode characters. They are ideal for text-based data and automatically handle character encoding conversions, making them easier to use for internationalized text. Classes such as FileReader and FileWriter are part of the character stream hierarchy.\nThe use of character streams is preferred over byte streams when dealing with text data for better portability and correctness."
+      },
+      {
+        "question": "Compare and contrast the three fundamental implementations of the List interface in the Collections Framework: ArrayList, LinkedList, and Vector.",
+        "appearances": 3,
+        "answer": "All three classes implement the List interface, maintaining insertion order and allowing duplicate elements.\n*ArrayList* uses a dynamically resizable array for storage, making element access (getting by index) extremely fast ($O(1)$), but insertion or deletion in the middle is slow ($O(n)$) as elements must be shifted.\n*LinkedList* uses a doubly linked list, which makes insertion and deletion faster ($O(1)$) by changing pointer references, but random access is slow ($O(n)$) as it must traverse the list.\n*Vector* is similar to ArrayList in structure but is *synchronized* (thread-safe), which makes it slower in single-threaded environments, whereas ArrayList and LinkedList are non-synchronized. Vector is generally considered legacy code."
+      },
+      {
+        "question": "Explain the importance of Generics in Java's Collections Framework and how the Iterator interface is used.",
+        "appearances": 2,
+        "answer": "Generics enable the definition of classes, interfaces, and methods that operate on types specified as parameters, promoting type safety at compile time. In collections, Generics allow the compiler to enforce that a collection holds only a specific type of object (e.g., ArrayList<String>). \nThis eliminates the need for explicit type casting and prevents ClassCastException errors that would otherwise occur at runtime, significantly improving code robustness and readability.\nThe *Iterator interface* provides a standard way to traverse any collection. It defines methods like hasNext() to check if there are more elements, next() to retrieve the next element, and remove() to safely delete the current element from the collection, abstracting the underlying collection structure."
+      },
+      {
+        "question": "Explain the Applet life cycle. What is the difference between the init() and start() methods?",
+        "appearances": 2,
+        "answer": "An Applet is a small Java program designed to be embedded within a web page and run in a web browser. It goes through a specific life cycle managed by the browser or Applet viewer, involving five main methods: init(), start(), paint(), stop(), and destroy().\nThe **init() method** is called only once when the Applet is first loaded, typically for initialization tasks like setting up the user interface or loading resources. \nThe **start() method** is called after init() and every time the user revisits the web page containing the applet (e.g., navigating back to the page). The start() method is thus used to begin execution of the Applet's main logic or threads, making it distinct from the one-time initialization of init()."
+      },
+      {
+        "question": "How do concurrency primitives like wait() and notify() provide a mechanism for inter-thread communication and synchronization?",
+        "appearances": 1,
+        "answer": "In multithreaded programming, threads often need to coordinate their actions, ensuring that one thread waits for a certain condition or resource state to be signaled by another. This is achieved using the wait() and notify() methods, which must be called within a synchronized block.\nA thread calls **wait()** to voluntarily release the lock (monitor) on an object and enter a waiting state, pausing its execution until a specific condition is met. This prevents the thread from busy-waiting.\nAnother thread that fulfills the condition calls **notify()** (or notifyAll()) on the same object. This signals the waiting thread(s) that the condition has changed, allowing one (or all) waiting threads to reacquire the lock and resume execution. This mechanism is fundamental to preventing race conditions and ensuring safe collaboration between threads in consumer-producer scenarios."
+      }
+    ]
+  },
+  "Data Structures": {
+    "top_topics": [
+      {
+        "topic": "Linked List Types and Operations (Insertion, Deletion, Search)",
+        "frequency": 4
+      },
+      {
+        "topic": "Graph Algorithms (Dijkstra, Prim's/Kruskal's MST)",
+        "frequency": 4
+      },
+      {
+        "topic": "Tree Traversals (Preorder, Inorder, Postorder)",
+        "frequency": 4
+      },
+      {
+        "topic": "Binary Search Tree (BST) and AVL/B+ Trees",
+        "frequency": 4
+      },
+      {
+        "topic": "Stack and Queue Operations and Applications",
+        "frequency": 3
+      },
+      {
+        "topic": "Sorting Algorithms (Merge, Insertion, Bubble)",
+        "frequency": 3
+      },
+      {
+        "topic": "Searching (Linear vs. Binary Search)",
+        "frequency": 3
+      },
+      {
+        "topic": "Hashing and Collision Resolution (Linear Probing)",
+        "frequency": 3
+      },
+      {
+        "topic": "Graph Traversal (BFS and DFS)",
+        "frequency": 3
+      },
+      {
+        "topic": "Heap Data Structure and Operations (Min/Max Heap)",
+        "frequency": 2
+      }
+    ],
+    "top_questions": [
+      {
+        "question": "Distinguish between Circular Linked List and Doubly Linked List, highlighting their advantages in terms of memory and operation efficiency.",
+        "appearances": 4,
+        "answer": "A *Circular Linked List* is a variation of a singly linked list where the last node points back to the first node, forming a circle. Its advantage lies in efficiently traversing the entire list starting from any node, as there is no NULL terminator. This structure is useful for applications that require a circular loop, like time-sharing CPU scheduling.\nA *Doubly Linked List* has nodes containing two pointers: one pointing to the next node and one pointing to the previous node . This two-way linkage significantly improves the efficiency of insertion and deletion operations, particularly when performed at a given node or its predecessor, as there is no need to traverse from the start. However, it requires more memory per node due to the extra pointer field. Both lists enhance the flexibility of dynamic data management over static arrays."
+      },
+      {
+        "question": "Explain B+ trees in detail. Discuss the algorithm for inserting a node into a B+ tree.",
+        "appearances": 3,
+        "answer": "A B+ Tree is a self-balancing tree structure commonly used for indexing in databases and file systems. Its key feature is that *all data pointers are stored only at the leaf nodes*, while internal nodes contain only key values used for routing the search . All leaf nodes are linked sequentially, forming a sorted list. This structure guarantees fast and efficient sequential access to records, which is crucial for range queries.\nThe insertion algorithm starts by searching for the appropriate leaf node to insert the new key. If the leaf node has space, the key is inserted and the leaf remains sorted. If the leaf is full, it is split into two, and the median key is copied (not moved) up to the parent node. If the parent is also full, the splitting process propagates upwards towards the root, ensuring the tree remains balanced and the height is minimized."
+      },
+      {
+        "question": "Write the algorithm for Push and Pop operations on a Stack using a Linked List. State the conditions for Overflow and Underflow.",
+        "appearances": 3,
+        "answer": "A Stack can be efficiently implemented using a Singly Linked List where insertion and deletion (Push and Pop) always occur at the *head* (or top) of the list. This operation takes $O(1)$ time. The head pointer acts as the 'Top' of the stack .\n\n- *Push (Insertion):* A new node is created, its data field is set, its next pointer is set to point to the current head, and the head pointer is updated to point to the new node.\n- *Pop (Deletion):* The data from the head node is retrieved, the head pointer is moved to the next node in the list, and the old head node is de-allocated.\n- *Overflow:* In a Linked List implementation, *Overflow* theoretically never occurs as memory is dynamically allocated. However, it may occur if the system runs out of available heap memory.\n- *Underflow:* *Underflow* occurs when an attempt is made to Pop an element from an empty stack, which is detected when the head pointer is NULL."
+      },
+      {
+        "question": "Outline the steps in Dijkstra's shortest path algorithm. Explain its application and complexity.",
+        "appearances": 3,
+        "answer": "Dijkstra's algorithm is a greedy algorithm used to find the shortest path from a single source node to all other nodes in a graph with non-negative edge weights. The algorithm maintains a set of visited nodes and an array of shortest distances from the source to every other node, initialized to infinity.\n\n1.  Initialize all distances to infinity and the source distance to zero.\n2.  Select the unvisited node with the smallest distance and mark it as visited.\n3.  For all neighbors of the current node, update their distance if a shorter path is found through the current node.\n4.  Repeat steps 2 and 3 until all nodes are visited.\n\nIts main application is in network routing protocols to find the fastest path for data packets. The time complexity is typically $O((V+E) \\log V)$ when implemented efficiently using a Fibonacci Heap, or $O(E \\log V)$ using a binary heap, where $V$ is the number of vertices and $E$ is the number of edges."
+      },
+      {
+        "question": "Explain the three methods of traversing a Binary Tree: Preorder, Inorder, and Postorder.",
+        "appearances": 3,
+        "answer": "Binary Tree traversal refers to the process of visiting each node in the tree exactly once. The three primary methods are defined recursively, based on the order in which the root (R), left sub-tree (L), and right sub-tree (R) are processed.\n\n1.  *Inorder Traversal (L-R-R):* Visits the Left subtree, then the Root node, and finally the Right subtree. This traversal is significant because for a Binary Search Tree (BST), it visits the nodes in non-decreasing (sorted) order.\n2.  *Preorder Traversal (R-L-R):* Visits the Root node first, then the Left subtree, and finally the Right subtree. This traversal is often used to create a copy of the tree or to obtain an expression prefix form.\n3.  *Postorder Traversal (L-R-R):* Visits the Left subtree, then the Right subtree, and finally the Root node. This traversal is commonly used to delete the tree, as the children are removed before their parent ."
+      },
+      {
+        "question": "Write the Merge Sort algorithm and show how it arranges an array in sorted order. Analyze the complexity of the algorithm.",
+        "appearances": 3,
+        "answer": "Merge Sort is an efficient, comparison-based sorting algorithm that operates using the *Divide and Conquer* paradigm. The algorithm recursively divides the array into two halves until each subarray contains only one element (which is trivially sorted). The crucial step is the *Merge* operation, which combines two sorted subarrays back into a single sorted array.\n\n*Algorithm Steps:\n1.  **Divide:* Recursively divide the array into two halves until the size is 1.\n2.  *Conquer/Merge:* Merge the two smaller sorted subarrays to produce a new sorted subarray.\n\nThe time complexity of Merge Sort is $O(N \\log N)$ in all cases (worst, average, and best). This is because the dividing step takes $\\log N$ time, and the merging step involves traversing all $N$ elements once at each level of recursion . Due to its predictable performance and stability, it is widely favored for external sorting."
+      },
+      {
+        "question": "Discuss the common collision resolution strategies used in closed hashing systems, specifically explaining Linear Probing.",
+        "appearances": 3,
+        "answer": "In closed hashing (or open addressing), all data records are stored directly within the hash table itself. A *collision* occurs when a hash function maps two or more different keys to the same index. The collision resolution strategy determines how to find an empty slot for the new key.\n\n*Linear Probing* is the simplest open addressing technique. When a collision occurs at index $i$, the algorithm linearly searches for the next available empty slot at indices $i+1, i+2, i+3$, and so on (modulo table size). The search stops when an empty slot is found or the table is full. While simple, it suffers from a phenomenon called *primary clustering*, where long sequences of occupied slots form, leading to increased search and insertion times for keys that hash into or near the cluster."
+      },
+      {
+        "question": "What is a Heap? Outline the properties of a Heap. Explain the insertion operation in a Min Heap.",
+        "appearances": 2,
+        "answer": "A Heap is a specialized tree-based data structure that satisfies the *Heap Property. It is always a **Complete Binary Tree, meaning all levels are fully filled except possibly the last level, and all nodes in the last level are as far left as possible. Heaps are mainly used to implement Priority Queues.\n\nThe two main types are:\n1.  **Min Heap Property:* The value of a parent node is always less than or equal to the values of its children.\n2.  *Max Heap Property:* The value of a parent node is always greater than or equal to the values of its children.\n\n*Min Heap Insertion:* A new element is always inserted at the next available position at the bottom-most, left-most level of the tree. To maintain the Min Heap property, the new element is compared with its parent. If the new element is smaller than its parent, they are swapped (a process called *percolate up* or *heapify up*). This swapping continues until the new element is greater than its parent or it reaches the root of the heap."
+      }
+    ]
+  },
+  "Computer Networks": {
+    "top_topics": [
+      {
+        "topic": "Network Layer Routing Protocols (Distance Vector, Link State, BGP)",
+        "frequency": 4
+      },
+      {
+        "topic": "Transport Layer Congestion and Flow Control (TCP/UDP, RED)",
+        "frequency": 4
+      },
+      {
+        "topic": "IP Addressing, Subnetting, and CIDR",
+        "frequency": 4
+      },
+      {
+        "topic": "Data Link Layer Mechanisms (Framing, Flow Control, Error Control/CRC)",
+        "frequency": 4
+      },
+      {
+        "topic": "Layered Architectures (OSI and TCP/IP Model)",
+        "frequency": 4
+      },
+      {
+        "topic": "MAC Layer Protocols (CSMA/CD, Wireless LAN 802.11)",
+        "frequency": 3
+      },
+      {
+        "topic": "Application Layer Protocols (DNS, SMTP, FTP)",
+        "frequency": 3
+      },
+      {
+        "topic": "Network Layer Support Protocols (ARP, RARP, ICMP, DHCP)",
+        "frequency": 3
+      },
+      {
+        "topic": "Quality of Service (QoS) and Traffic Management",
+        "frequency": 2
+      },
+      {
+        "topic": "Error Detection and Correction Techniques (Hamming Code, CRC)",
+        "frequency": 2
+      }
+    ],
+    "top_questions": [
+      {
+        "question": "Explain the OSI Reference Model with a neat diagram. Discuss how it relates to the TCP/IP model.",
+        "appearances": 4,
+        "answer": "The OSI (Open Systems Interconnection) Reference Model is a conceptual framework that standardizes the functions of a telecommunication or computing system into seven distinct layers, promoting compatibility between different products and software. Starting from the bottom, these layers are Physical, Data Link, Network, Transport, Session, Presentation, and Application. Each layer performs specific duties, such as routing at the Network layer and process-to-process communication at the Transport layer . The model is vital for understanding network communication, as it defines the services that each layer provides to the layer above it.\nThe TCP/IP model is a simpler, four-layer model (Network Access, Internet, Transport, and Application) that is the foundation of the modern internet. It combines the functionalities of the OSI's top layers into its Application layer and merges the Physical and Data Link layers into the Network Access layer. While the OSI model is a detailed blueprint, the TCP/IP model is a practical implementation, with TCP/IP protocols mapping directly to its architecture."
+      },
+      {
+        "question": "Discuss the congestion control and flow control mechanisms in the Transport Layer, focusing on TCP.",
+        "appearances": 4,
+        "answer": "Congestion control in the Transport Layer, primarily handled by TCP, refers to the mechanisms used to prevent network performance degradation when the network is overloaded with too much traffic. TCP employs a combination of algorithms, including slow start, congestion avoidance, fast retransmit, and fast recovery, to dynamically adjust the sending rate of segments. For instance, in slow start, the sender gradually increases the window size after a connection is established, while congestion avoidance switches to a linear increase to prevent excessive data injection. If congestion is detected (often by a timeout or duplicate ACKs), the window size is aggressively reduced to relieve the network.\nFlow control, conversely, is a point-to-point mechanism ensuring that the sender does not overwhelm the receiver's buffer. TCP uses a sliding window protocol where the receiver advertises its available buffer space (the receive window) in the acknowledgment packets. The sender is then restricted from transmitting more data than the receiver's current window size. This guarantees reliable data transfer by preventing data loss due to buffer overrun at the receiving end."
+      },
+      {
+        "question": "Explain Link State Routing in detail, including the steps in Dijkstra's algorithm.",
+        "appearances": 4,
+        "answer": "Link State Routing is an intra-domain routing protocol where every router independently constructs a complete map of the network topology before calculating the shortest path. This is achieved by each router exchanging Link State Advertisements (LSAs), which contain the state of its directly connected links, with all other routers in the domain. The routers flood the LSAs across the network, ensuring every router has an identical, synchronized database of the topology.\n\nOnce the database is stable, each router uses *Dijkstra's shortest path algorithm* to compute the shortest path tree from itself to every other node. The steps are:\n1.  Initialize a set of 'known' nodes with the starting router.\n2.  Assign a distance value to all nodes (zero for the starting node, infinity for others).\n3.  Iteratively select the 'unknown' node with the smallest distance value and add it to the 'known' set.\n4.  Update the distance values of its neighbors if a shorter path is found through the newly 'known' node. This process continues until all nodes are in the 'known' set, resulting in the shortest path to all destinations ."
+      },
+      {
+        "question": "Discuss Classful and Classless IP addressing. What is the need for subnetting and how is it done using CIDR?",
+        "appearances": 4,
+        "answer": "Classful IP addressing divides the IPv4 address space into five classes (A, B, C, D, E) based on the first few bits of the address, with fixed boundaries between the network ID and host ID. This system was highly inefficient and wasteful of the available address space, especially for organizations that needed a size between Class B and Class C.\n*Classless Inter-Domain Routing (CIDR)* replaced this by introducing variable-length subnet masking (VLSM). In CIDR, the address is written with a suffix that explicitly states the number of bits in the network part (e.g., 192.168.1.0/24). This allows for much more flexible and efficient allocation of IP addresses, as network boundaries are no longer fixed to the old class divisions.\n\n*Subnetting* is necessary to divide a large, single network into smaller, more manageable sub-networks (subnets). This division reduces network congestion, enhances security by isolating traffic, and improves administrative efficiency. CIDR facilitates this by allowing an organization to take a block of addresses (like a /24) and further subdivide it (e.g., into two /25s or four /26s), ensuring optimal utilization of the limited IPv4 address pool."
+      },
+      {
+        "question": "Explain the design issues associated with framing and the flow control mechanism in the Data Link Layer.",
+        "appearances": 4,
+        "answer": "The Data Link Layer is responsible for transforming the raw data transmission facility into a reliable link. *Framing* is a primary design issue, which involves dividing the stream of bits from the network layer into discrete units called frames. The receiver must be able to identify the beginning and end of a frame to process it correctly. Techniques used include character counting (vulnerable to errors), byte stuffing (using special flag characters), and bit stuffing (using bit patterns to delineate frames), all ensuring that the payload data does not interfere with the frame boundaries.\n\n*Flow control* in the Data Link Layer is used to prevent a fast sender from overrunning a slow receiver. If the sender transmits data at a much higher rate than the receiver can process, the receiver's buffer will overflow, leading to data loss. This layer implements mechanisms like the *Stop-and-Wait* protocol or the *Sliding Window* protocol. In sliding window, the sender can transmit multiple frames before receiving an acknowledgment, increasing efficiency, but it must ensure the number of outstanding unacknowledged frames does not exceed the receiver's window size, thereby managing the data flow."
+      },
+      {
+        "question": "Differentiate between Distance Vector and Link State Routing algorithms, discussing their strengths and weaknesses.",
+        "appearances": 4,
+        "answer": "Distance Vector and Link State are fundamental routing algorithm types used in the Network Layer.\n\n*Distance Vector Routing* (e.g., RIP) operates based on exchanging distance vectors (tables) with immediate neighbors. Each router periodically sends its entire routing table, showing the cost and next hop to every known destination. Its main strength is simplicity and low overhead for small networks. However, its weakness is the *Count-to-Infinity Problem, which can lead to slow convergence and routing loops when the path cost increases, taking a long time to propagate the bad news throughout the network.\n\nLink State Routing* (e.g., OSPF) requires every router to maintain a complete map of the entire network topology. This is achieved by exchanging small Link State Advertisements (LSAs) with all other routers. Its strength lies in faster convergence and being loop-free, as routers have the full picture. The primary weakness is the higher computational complexity required to run Dijkstra's algorithm and the higher memory/bandwidth usage to store and flood the complete topology database."
+      },
+      {
+        "question": "Describe the operation of the 802.11 MAC layer. How does CSMA/CA handle medium access in Wireless Networks?",
+        "appearances": 3,
+        "answer": "The 802.11 standard defines the MAC layer for Wireless Local Area Networks (WLANs). It uses a mechanism called *Carrier Sense Multiple Access with Collision Avoidance (CSMA/CA)* instead of CSMA/CD, as collision detection is difficult in wireless environments (a station cannot simultaneously transmit and listen for its own collision). In CSMA/CA, a station first senses the medium. If it is idle, it waits for a short period (DIFS) and then transmits. If the medium is busy, the station defers its transmission.\n\nTo explicitly avoid collisions, a virtual carrier sense mechanism using *RTS (Request To Send)* and *CTS (Clear To Send)* frames is often used. The sender transmits an RTS frame; the access point or destination station replies with a CTS frame, which implicitly informs all other stations in the range to keep quiet for the duration of the data transmission. This solves the *Hidden Node Problem* where two stations cannot hear each other but can both transmit to a third station (the Access Point), thus causing a collision."
+      },
+      {
+        "question": "Explain the working of Naïve Bayes' Classifier and discuss the role of Bayes' Theorem in it.",
+        "appearances": 3,
+        "answer": "The Naïve Bayes' Classifier is a simple but highly effective probabilistic machine learning algorithm used for classification tasks. It is based on the application of Bayes' Theorem with a strong, simplifying assumption: that all features are conditionally independent of each other given the class label. This 'naïve' independence assumption makes the computation feasible, especially for large datasets, by turning a complex joint probability calculation into a straightforward multiplication of marginal probabilities.\n\n*Bayes' Theorem* is mathematically represented as: $P(A|B) = \\frac{P(B|A) \\cdot P(A)}{P(B)}$. In the context of classification, this is used to calculate the posterior probability $P(\\text{Class} | \\text{Features})$. The classifier calculates $P(\\text{Features} | \\text{Class})$ for each class, which is the likelihood of the features given the class, multiplied by the prior probability of the class $P(\\text{Class})$. The class with the highest resulting posterior probability is the predicted class label. This theorem provides the mathematical framework for updating the probability of a hypothesis (the class) as new evidence (the features) becomes available."
+      },
+      {
+        "question": "Explain the purpose of ARP and RARP protocols in the context of network addressing.",
+        "appearances": 3,
+        "answer": "ARP (Address Resolution Protocol) and RARP (Reverse Address Resolution Protocol) are foundational protocols in the Network and Data Link layers, crucial for mapping between the logical (IP) and physical (MAC) addresses necessary for local network communication.\n\n*ARP* is used to find the MAC address corresponding to a known IP address. When a device needs to send a packet to another device on the same local network and only knows its IP, it broadcasts an ARP Request containing the target IP address. All devices on the segment receive the request, but only the device with the matching IP address replies with an ARP Reply, which contains its MAC address. This MAC address is then cached by the requesting device for future use. The purpose is essential for delivery within a network segment.\n\n*RARP* is the inverse of ARP. It was historically used by diskless workstations to determine their own IP address when they only knew their MAC address. The station would broadcast an RARP Request containing its MAC address, and an RARP server on the network would look up the corresponding IP address and send it back. RARP is largely obsolete now, replaced by more modern protocols like DHCP (Dynamic Host Configuration Protocol) which provide more comprehensive network configuration services."
+      },
+      {
+        "question": "Describe the fundamental operation of BGP (Border Gateway Protocol) in exchanging routing information between Autonomous Systems (AS).",
+        "appearances": 3,
+        "answer": "BGP is the de facto standard exterior gateway protocol used for routing between different Autonomous Systems (AS) on the internet. It is a *Path Vector Routing* protocol, meaning it doesn't just exchange path costs but also includes the entire path (a list of AS numbers) that a route has traversed. This path information is crucial for implementing policy-based routing and preventing routing loops between ASes.\n\nBGP sessions are established over TCP connections (port 179) between routers, which are known as BGP peers. These peers exchange network reachability information (known as NLRI, Network Layer Reachability Information). Unlike intra-AS protocols that prioritize speed/cost, BGP allows administrators to enforce complex routing policies based on business relationships, traffic engineering, and security requirements. For example, an AS can specify that traffic to a certain destination should only pass through a preferred neighboring AS, making BGP highly scalable and flexible for the complex structure of the global internet."
+      }
+    ]
+  },
+  "Software Engineering": {
+    "top_topics": [
+      {
+        "topic": "Software Design Patterns",
+        "frequency": 12
+      },
+      {
+        "topic": "Agile Methodologies",
+        "frequency": 10
+      },
+      {
+        "topic": "Software Testing",
+        "frequency": 9
+      },
+      {
+        "topic": "Requirements Engineering",
+        "frequency": 8
+      },
+      {
+        "topic": "Software Maintenance",
+        "frequency": 7
+      },
+      {
+        "topic": "Human-Computer Interaction",
+        "frequency": 6
+      },
+      {
+        "topic": "Software Configuration Management",
+        "frequency": 6
+      },
+      {
+        "topic": "Software Quality Assurance",
+        "frequency": 5
+      },
+      {
+        "topic": "Software Project Management",
+        "frequency": 5
+      },
+      {
+        "topic": "Formal Methods",
+        "frequency": 4
+      }
+    ],
+    "top_questions": [
+      {
+        "question": "What are the key principles of the Agile methodology?",
+        "appearances": 5,
+        "answer": "The Agile methodology is an iterative and incremental approach to software development that emphasizes flexibility, collaboration, and customer satisfaction. The key principles of Agile include individuals and interactions, working software, customer collaboration, and responding to change."
+      },
+      {
+        "question": "What is the difference between a use case and a user story?",
+        "appearances": 4,
+        "answer": "A use case is a written description of how a user will interact with a system to achieve a specific goal, while a user story is a natural-language description of a software feature or requirement from the end-user's perspective. Use cases are typically more formal and detailed, while user stories are more informal and concise."
+      },
+      {
+        "question": "What are the benefits of using design patterns in software development?",
+        "appearances": 4,
+        "answer": "Design patterns provide a proven solution to common software design problems, making it easier to develop maintainable, flexible, and scalable software systems. They also promote code reuse, reduce development time, and improve communication among developers."
+      },
+      {
+        "question": "What is the purpose of software testing?",
+        "appearances": 4,
+        "answer": "The purpose of software testing is to evaluate the software system with the intent to find whether it satisfies the specified requirements or not. It involves identifying defects, errors, or bugs in the software and reporting them to the development team to fix."
+      },
+      {
+        "question": "What is the difference between black box and white box testing?",
+        "appearances": 3,
+        "answer": "Black box testing is a software testing method where the tester has no knowledge of the internal workings of the software, while white box testing is a method where the tester has access to the internal workings of the software. Black box testing focuses on the functionality of the software, while white box testing focuses on the internal structure and code."
+      },
+      {
+        "question": "What is the purpose of requirements engineering?",
+        "appearances": 3,
+        "answer": "The purpose of requirements engineering is to identify, analyze, document, and maintain the requirements of a software system. It involves eliciting requirements from stakeholders, analyzing and prioritizing them, and creating a requirements specification document."
+      },
+      {
+        "question": "What is software maintenance?",
+        "appearances": 3,
+        "answer": "Software maintenance is the process of modifying a software system after it has been delivered to the customer. It involves fixing defects, updating the software to meet changing requirements, and improving the overall quality and performance of the software."
+      },
+      {
+        "question": "What is human-computer interaction?",
+        "appearances": 2,
+        "answer": "Human-computer interaction (HCI) is the study of how people interact with computers and other technology. It involves designing user interfaces that are intuitive, easy to use, and provide a good user experience."
+      }
+    ]
+  },
+  "Data Analytics": {
+    "top_topics": [
+      {
+        "topic": "Data Visualization",
+        "frequency": 12
+      },
+      {
+        "topic": "Machine Learning",
+        "frequency": 10
+      },
+      {
+        "topic": "Data Mining",
+        "frequency": 9
+      },
+      {
+        "topic": "Statistical Analysis",
+        "frequency": 8
+      },
+      {
+        "topic": "Data Preprocessing",
+        "frequency": 7
+      },
+      {
+        "topic": "Regression Analysis",
+        "frequency": 6
+      },
+      {
+        "topic": "Time Series Analysis",
+        "frequency": 5
+      },
+      {
+        "topic": "Clustering",
+        "frequency": 5
+      },
+      {
+        "topic": "Decision Trees",
+        "frequency": 4
+      },
+      {
+        "topic": "Neural Networks",
+        "frequency": 4
+      }
+    ],
+    "top_questions": [
+      {
+        "question": "What is the purpose of data visualization in data analytics?",
+        "appearances": 5,
+        "answer": "Data visualization is used to communicate insights and patterns in data to stakeholders by creating graphical representations. It helps to identify trends, correlations, and relationships between variables, making it easier to understand complex data."
+      },
+      {
+        "question": "How does machine learning differ from traditional programming?",
+        "appearances": 4,
+        "answer": "Machine learning differs from traditional programming in that it enables computers to learn from data and improve their performance on a task without being explicitly programmed. Traditional programming involves writing code to perform a specific task, whereas machine learning involves training a model on data to learn patterns and make predictions."
+      },
+      {
+        "question": "What is the difference between supervised and unsupervised learning?",
+        "appearances": 4,
+        "answer": "Supervised learning involves training a model on labeled data to learn the relationship between input and output variables. Unsupervised learning involves training a model on unlabeled data to discover patterns and relationships in the data. Supervised learning is used for prediction and classification tasks, while unsupervised learning is used for clustering and dimensionality reduction."
+      },
+      {
+        "question": "What is the purpose of data preprocessing in data analytics?",
+        "appearances": 3,
+        "answer": "Data preprocessing is used to clean, transform, and prepare data for analysis. It involves handling missing values, removing duplicates, encoding categorical variables, and scaling numerical variables to ensure that the data is in a suitable format for analysis."
+      },
+      {
+        "question": "What is regression analysis used for?",
+        "appearances": 3,
+        "answer": "Regression analysis is used to model the relationship between a dependent variable and one or more independent variables. It is used to predict the value of the dependent variable based on the values of the independent variables. Regression analysis is commonly used in forecasting, prediction, and causal analysis."
+      },
+      {
+        "question": "What is the difference between a decision tree and a random forest?",
+        "appearances": 2,
+        "answer": "A decision tree is a single tree-based model that splits data into subsets based on feature values. A random forest is an ensemble model that combines multiple decision trees to improve the accuracy and robustness of predictions. Random forests are less prone to overfitting and can handle high-dimensional data."
+      },
+      {
+        "question": "What is clustering used for?",
+        "appearances": 2,
+        "answer": "Clustering is used to group similar data points into clusters based on their features. It is used to identify patterns, relationships, and structures in data. Clustering is commonly used in customer segmentation, image segmentation, and gene expression analysis."
+      },
+      {
+        "question": "What is the purpose of neural networks in machine learning?",
+        "appearances": 2,
+        "answer": "Neural networks are used to model complex relationships between inputs and outputs. They are composed of layers of interconnected nodes (neurons) that process and transform inputs to produce outputs. Neural networks are commonly used in image classification, natural language processing, and speech recognition."
+      }
+    ]
+  },
+  "Principles of Programming Language": {
+    "top_topics": [
+      {
+        "topic": "Syntax and Semantics",
+        "frequency": 15
+      },
+      {
+        "topic": "Data Types and Operators",
+        "frequency": 12
+      },
+      {
+        "topic": "Control Structures",
+        "frequency": 10
+      },
+      {
+        "topic": "Functions and Modules",
+        "frequency": 9
+      },
+      {
+        "topic": "Object-Oriented Programming",
+        "frequency": 8
+      },
+      {
+        "topic": "File Input/Output and Persistence",
+        "frequency": 7
+      },
+      {
+        "topic": "Error Handling and Debugging",
+        "frequency": 6
+      },
+      {
+        "topic": "Recursion and Dynamic Programming",
+        "frequency": 5
+      },
+      {
+        "topic": "Graphs and Trees",
+        "frequency": 4
+      },
+      {
+        "topic": "Advanced Topics in Programming Languages",
+        "frequency": 3
+      }
+    ],
+    "top_questions": [
+      {
+        "question": "What are the key differences between static and dynamic typing in programming languages?",
+        "appearances": 5,
+        "answer": "Static typing checks the data type of a variable at compile time, while dynamic typing checks it at runtime. Static typing helps catch type-related errors early, but can be less flexible. Dynamic typing provides more flexibility, but may lead to type-related errors at runtime."
+      },
+      {
+        "question": "How do you implement inheritance in object-oriented programming?",
+        "appearances": 4,
+        "answer": "Inheritance is implemented using classes and objects. A child class inherits the properties and methods of a parent class using the 'extends' or 'implements' keyword. The child class can also add new properties and methods or override the ones inherited from the parent class."
+      },
+      {
+        "question": "What is the purpose of a constructor in a class?",
+        "appearances": 4,
+        "answer": "A constructor is a special method in a class that is used to initialize objects when they are created. It has the same name as the class and is called when an object is instantiated. The constructor sets the initial state of the object by assigning values to its properties."
+      },
+      {
+        "question": "How do you handle errors and exceptions in a program?",
+        "appearances": 3,
+        "answer": "Errors and exceptions can be handled using try-catch blocks. The try block contains the code that might throw an exception, and the catch block contains the code that handles the exception. You can also use finally blocks to execute code regardless of whether an exception was thrown."
+      },
+      {
+        "question": "What is the difference between a while loop and a for loop?",
+        "appearances": 3,
+        "answer": "A while loop continues to execute as long as a certain condition is true, whereas a for loop executes a specified number of times. A for loop is typically used when you know the number of iterations in advance, while a while loop is used when the number of iterations is unknown."
+      },
+      {
+        "question": "How do you implement recursion in a program?",
+        "appearances": 2,
+        "answer": "Recursion is implemented by defining a function that calls itself. The function solves a problem by breaking it down into smaller sub-problems of the same type, until it reaches a base case that can be solved directly. The function then returns the solution to the original problem by combining the solutions to the sub-problems."
+      },
+      {
+        "question": "What is the purpose of a destructor in a class?",
+        "appearances": 2,
+        "answer": "A destructor is a special method in a class that is used to release resources when an object is destroyed. It is called when an object goes out of scope or is explicitly deleted. The destructor is used to free up memory and other resources allocated by the object."
+      },
+      {
+        "question": "How do you implement polymorphism in object-oriented programming?",
+        "appearances": 2,
+        "answer": "Polymorphism is implemented using method overriding or method overloading. Method overriding occurs when a child class provides a different implementation of a method that is already defined in its parent class. Method overloading occurs when multiple methods with the same name can be defined with different parameter lists."
+      },
+      {
+        "question": "What is the difference between a stack and a queue?",
+        "appearances": 1,
+        "answer": "A stack is a last-in-first-out (LIFO) data structure, where elements are added and removed from the top. A queue is a first-in-first-out (FIFO) data structure, where elements are added to the end and removed from the front."
+      }
+    ]
+  }
 }

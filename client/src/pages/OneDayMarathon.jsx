@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import jsPDF from 'jspdf';
@@ -6,6 +6,7 @@ import './OneDayMarathon.css';
 import marathonCache from '../data/marathon_cache.json';
 import Header from '../components/Header';
 import NavigationBar from '../components/NavigationBar';
+
 function OneDayMarathon() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -13,14 +14,62 @@ function OneDayMarathon() {
 
   const [activeTab, setActiveTab] = useState('topics');
   const [openQuestionIndex, setOpenQuestionIndex] = useState(null);
+  const [marathonData, setMarathonData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [noData, setNoData] = useState(false);
 
-  // Get marathon data for the selected subject, default to Operating Systems
-  const subjectData = marathonCache[subject] || marathonCache["Operating Systems"];
-  const { top_topics, top_questions } = subjectData;
+  // Fetch marathon data
+  useEffect(() => {
+    const fetchMarathonData = async () => {
+      setLoading(true);
+
+      // Check built-in marathon cache first
+      if (marathonCache[subject]) {
+        setMarathonData(marathonCache[subject]);
+        setLoading(false);
+        return;
+      }
+
+      // Check localStorage cache for custom subjects
+      const cachedData = localStorage.getItem(`marathon_${subject}`);
+      if (cachedData) {
+        setMarathonData(JSON.parse(cachedData));
+        setLoading(false);
+        return;
+      }
+
+      // Try to fetch from API for custom subjects
+      try {
+        const response = await fetch(`http://localhost:8000/marathon-data/${encodeURIComponent(subject)}`);
+        if (response.ok) {
+          const data = await response.json();
+          setMarathonData(data);
+          // Cache in localStorage
+          localStorage.setItem(`marathon_${subject}`, JSON.stringify(data));
+        } else {
+          setNoData(true);
+        }
+      } catch (error) {
+        console.error('Error fetching marathon data:', error);
+        setNoData(true);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (subject) {
+      fetchMarathonData();
+    } else {
+      setLoading(false);
+      setNoData(true);
+    }
+  }, [subject]);
 
   const handleToggleQuestion = (index) => setOpenQuestionIndex(prev => prev === index ? null : index);
 
   const handleDownloadPDF = () => {
+    if (!marathonData) return;
+
     const doc = new jsPDF();
     const margin = 15;
     const pageHeight = doc.internal.pageSize.height;
@@ -28,7 +77,7 @@ function OneDayMarathon() {
     doc.setFontSize(18); doc.setFont('helvetica', 'bold');
     doc.text(`Marathon Q&A: ${subject}`, margin, y);
     y += 15;
-    top_questions.forEach((q, index) => {
+    marathonData.top_questions?.forEach((q, index) => {
       if (y > pageHeight - 40) { doc.addPage(); y = margin; }
       doc.setFontSize(12); doc.setFont('helvetica', 'bold');
       const questionLines = doc.splitTextToSize(`${index + 1}. ${q.question}`, doc.internal.pageSize.width - margin * 2);
@@ -57,11 +106,48 @@ function OneDayMarathon() {
     return <p key={index}>{paragraph}</p>;
   });
 
+  // Loading state
+  if (loading) {
+    return (
+      <div className="marathon-container">
+        <Header subject={subject} />
+        <NavigationBar showBackButton={true} showChatButton={true} />
+        <div className="marathon-loading">
+          <div className="loading-spinner"></div>
+          <p>Loading marathon data...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // No data found
+  if (noData || !marathonData) {
+    return (
+      <div className="marathon-container">
+        <Header subject={subject} />
+        <NavigationBar showBackButton={true} showChatButton={true} />
+        <div className="no-marathon">
+          <span className="no-marathon-icon">⚡</span>
+          <h2>No Marathon Data Found</h2>
+          <p>Upload question papers to generate marathon data for <strong>{subject}</strong></p>
+          <motion.button
+            className="upload-btn"
+            onClick={() => navigate('/upload', { state: { subject } })}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            📄 Upload Papers
+          </motion.button>
+        </div>
+      </div>
+    );
+  }
+
+  const { top_topics = [], top_questions = [] } = marathonData;
+
   return (
     <div className="marathon-container">
       <Header subject={subject} />
-
-      {/* Navigation Bar with both buttons */}
       <NavigationBar showBackButton={true} showChatButton={true} />
 
       <div className="marathon-header-section">
@@ -72,11 +158,9 @@ function OneDayMarathon() {
       <div className="marathon-tabs">
         <div className={`tab ${activeTab === 'topics' ? 'active' : ''}`} onClick={() => setActiveTab('topics')}>
           Important Topics
-          {/* THE ANIMATED DIV IS NOW REMOVED FROM HERE */}
         </div>
         <div className={`tab ${activeTab === 'questions' ? 'active' : ''}`} onClick={() => setActiveTab('questions')}>
           Practice Questions
-          {/* THE ANIMATED DIV IS NOW REMOVED FROM HERE */}
         </div>
       </div>
       <div className="marathon-content-area">

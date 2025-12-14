@@ -552,6 +552,137 @@ const syllabusData = {
       },
     ],
   },
+  "Software Engineering": {
+    subject: "Software Engineering",
+    units: [
+      {
+        id: "UNIT I",
+        title: "Introduction to Software Engineering",
+        topics: [
+          {
+            name: "Software Engineering Fundamentals",
+            subTopics: [
+              "Nature of software",
+              "Software engineering definition",
+              "Software process",
+              "Software myths",
+              "Generic process model",
+            ],
+          },
+          {
+            name: "Process Models",
+            subTopics: [
+              "Waterfall model",
+              "Incremental model",
+              "Evolutionary models",
+              "Spiral model",
+              "Agile development",
+            ],
+          },
+        ],
+      },
+      {
+        id: "UNIT II",
+        title: "Requirements Engineering",
+        topics: [
+          {
+            name: "Requirements Analysis",
+            subTopics: [
+              "Requirements engineering tasks",
+              "Functional requirements",
+              "Non-functional requirements",
+              "Requirements elicitation",
+              "Requirements specification",
+            ],
+          },
+          {
+            name: "System Modeling",
+            subTopics: [
+              "Use case diagrams",
+              "Data flow diagrams",
+              "Entity relationship diagrams",
+              "UML diagrams",
+            ],
+          },
+        ],
+      },
+      {
+        id: "UNIT III",
+        title: "Software Design",
+        topics: [
+          {
+            name: "Design Concepts",
+            subTopics: [
+              "Design principles",
+              "Cohesion and coupling",
+              "Modularity",
+              "Architectural design",
+              "Component-level design",
+            ],
+          },
+          {
+            name: "Design Patterns",
+            subTopics: [
+              "Creational patterns",
+              "Structural patterns",
+              "Behavioral patterns",
+            ],
+          },
+        ],
+      },
+      {
+        id: "UNIT IV",
+        title: "Software Testing",
+        topics: [
+          {
+            name: "Testing Fundamentals",
+            subTopics: [
+              "Testing objectives",
+              "Testing principles",
+              "Test case design",
+              "White box testing",
+              "Black box testing",
+            ],
+          },
+          {
+            name: "Testing Strategies",
+            subTopics: [
+              "Unit testing",
+              "Integration testing",
+              "System testing",
+              "Acceptance testing",
+              "Regression testing",
+            ],
+          },
+        ],
+      },
+      {
+        id: "UNIT V",
+        title: "Software Project Management",
+        topics: [
+          {
+            name: "Project Planning",
+            subTopics: [
+              "Project estimation",
+              "COCOMO model",
+              "Function point analysis",
+              "Risk management",
+              "Project scheduling",
+            ],
+          },
+          {
+            name: "Quality Assurance",
+            subTopics: [
+              "Software quality",
+              "Quality standards",
+              "Software metrics",
+              "Configuration management",
+            ],
+          },
+        ],
+      },
+    ],
+  },
 };
 
 export default syllabusData;
