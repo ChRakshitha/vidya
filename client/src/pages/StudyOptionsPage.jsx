@@ -131,6 +131,7 @@ function StudyOptionsPage() {
           <motion.div
             key={option.id}
             className={`option-card ${option.name === "Upload Papers" ? "highlight" : ""}`}
+            style={{ background: option.gradient }}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: index * 0.1 }}

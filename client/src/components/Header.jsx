@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import './Header.css';
-import logoImage from '/logo.png';
+import logoImage from '/logo.png'; // Make sure this path is correct
 
 function Header({ subject }) {
   const navigate = useNavigate();
@@ -33,7 +33,7 @@ function Header({ subject }) {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2 }}
-          whileHover={{ scale: 1.05, backgroundColor: 'var(--primary-bg-light)' }}
+          whileHover={{ scale: 1.05, backgroundColor: '#d6e2ff' }}
           whileTap={{ scale: 0.95 }}
         >
           <span>{subject}</span>

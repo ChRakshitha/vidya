@@ -3,15 +3,14 @@
   top: 0;
   height: 10vh;
   width: 100%;
-  background: var(--surface-color);
+  background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
   padding: 10px 20px;
-  border-radius: 0 0 var(--card-radius) var(--card-radius);
-  box-shadow: var(--card-shadow);
+  border-radius: 0 0 1rem 1rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   z-index: 1000;
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  transition: all 0.3s ease;
 }
 
 /* --- NEW LOGO STYLES --- */
@@ -32,12 +31,13 @@
 }
 
 .logo-text {
-  font-family: 'Poppins', 'Segoe UI', sans-serif;
+  font-family: 'Poppins', 'Segoe UI', sans-serif; /* A modern, rounded font */
   font-weight: 600;
   font-size: 2.2rem;
   margin: 0;
-  color: var(--primary-color);
-  text-shadow: none;
+  /* Use a color from your logo for the text */
+  color: #d1c4e9; /* A light purple from the brain */
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 .subject-chip {
@@ -45,16 +45,14 @@
   align-items: center;
   margin-left: 1.5rem;
   padding: 0.5rem 1rem;
-  background-color: var(--bg-color);
-  color: var(--primary-color);
+  background-color: #f0f4ff;
+  color: #182848;
   border-radius: 50px;
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-  border: 1px solid var(--primary-border-light);
-  transition: all 0.3s ease;
+  border: 1px solid #c3d4ff;
 }
-
 
 @media (max-width: 768px) {
   .logo-image {
