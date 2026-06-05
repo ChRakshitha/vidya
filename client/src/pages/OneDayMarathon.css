@@ -5,12 +5,13 @@
   min-height: 100vh;
   width: 100vw;
   max-width: 100%;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e3ebff 100%);
+  background: var(--bg-color);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   padding-bottom: 2rem;
   padding-top: 180px;
   overflow-x: hidden;
   box-sizing: border-box;
+  transition: all 0.3s ease;
 }
 
 /* Loading State */
@@ -25,8 +26,8 @@
 .marathon-loading .loading-spinner {
   width: 50px;
   height: 50px;
-  border: 4px solid #e8eeff;
-  border-top: 4px solid #4b6cb7;
+  border: 4px solid var(--primary-bg-light);
+  border-top: 4px solid var(--primary-color);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 1rem;
@@ -43,7 +44,7 @@
 }
 
 .marathon-loading p {
-  color: #6b7c93;
+  color: var(--muted-color);
   font-size: 1.1rem;
 }
 
@@ -55,10 +56,11 @@
   justify-content: center;
   padding: 4rem 2rem;
   text-align: center;
-  background: white;
-  border-radius: 20px;
+  background: var(--surface-color);
+  border-radius: var(--card-radius);
   margin: 2rem;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--card-shadow);
+  transition: all 0.3s ease;
 }
 
 .no-marathon-icon {
@@ -68,16 +70,16 @@
 
 .no-marathon h2 {
   margin: 0 0 0.5rem 0;
-  color: #182848;
+  color: var(--text-color);
 }
 
 .no-marathon p {
-  color: #6b7c93;
+  color: var(--muted-color);
   margin: 0 0 1.5rem 0;
 }
 
 .no-marathon .upload-btn {
-  background: linear-gradient(135deg, #4b6cb7, #182848);
+  background: var(--primary-color);
   color: white;
   border: none;
   padding: 1rem 2rem;
@@ -85,7 +87,8 @@
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 6px 20px rgba(75, 108, 183, 0.3);
+  box-shadow: var(--card-shadow);
+  transition: all 0.3s ease;
 }
 
 .marathon-header-section {
@@ -99,17 +102,15 @@
 
 .marathon-title {
   font-size: 2.5rem;
-  color: #2c3e50;
+  color: var(--primary-color);
   margin-bottom: 0.5rem;
-  background: linear-gradient(90deg, #4b6cb7, #182848);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  transition: color 0.3s ease;
 }
 
 .marathon-subtitle {
   font-size: 1.2rem;
-  color: #7f8c8d;
+  color: var(--muted-color);
+  transition: color 0.3s ease;
 }
 
 /* --- NEW, SIMPLER TAB STYLES --- */
@@ -117,11 +118,10 @@
 .marathon-tabs {
   display: flex;
   gap: 0.5rem;
-  background-color: #e9eef5;
+  background-color: var(--primary-bg-light);
   padding: 0.5rem;
   border-radius: 50px;
   margin-bottom: 2rem;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
 }
 
 .tab {
@@ -131,7 +131,7 @@
   font-weight: 600;
   background: transparent;
   /* Unselected has no background */
-  color: #4b6cb7;
+  color: var(--primary-color);
   /* Unselected text is blue */
   cursor: pointer;
   transition: all 0.3s ease;
@@ -140,11 +140,9 @@
 
 .tab.active {
   /* This is the SELECTED state */
-  background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
-  /* Selected has blue background */
+  background: var(--primary-color);
   color: white;
-  /* Selected text is white */
-  box-shadow: 0 4px 10px rgba(75, 108, 183, 0.3);
+  box-shadow: var(--card-shadow);
 }
 
 /* We no longer need the .active-tab-indicator style, so it is removed. */
@@ -155,11 +153,12 @@
 .marathon-content-area {
   width: 90%;
   max-width: 900px;
-  background: white;
+  background: var(--surface-color);
   padding: 2rem;
-  border-radius: 1.5rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
   min-height: 400px;
+  transition: all 0.3s ease;
 }
 
 .questions-header-container {
@@ -172,14 +171,14 @@
 }
 
 .questions-header-container h3 {
-  color: #4b6cb7;
+  color: var(--primary-color);
   text-align: center;
   font-size: 1.8rem;
   margin: 0;
 }
 
 .download-pdf-button {
-  background: #1d976c;
+  background: var(--primary-color);
   color: white;
   border: none;
   padding: 0.6rem 1.2rem;
@@ -187,7 +186,7 @@
   border-radius: 50px;
   cursor: pointer;
   font-weight: bold;
-  box-shadow: 0 4px 15px #1d976c40;
+  box-shadow: var(--card-shadow);
 }
 
 .topics-list-container .topics-list {
@@ -200,7 +199,7 @@
 }
 
 .topics-list-container h3 {
-  color: #4b6cb7;
+  color: var(--primary-color);
   text-align: center;
   font-size: 1.8rem;
   margin-top: 0;
@@ -211,21 +210,22 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #f8f9fa;
+  background: var(--surface-color);
   padding: 1rem;
   border-radius: 0.5rem;
-  border-left: 4px solid #4b6cb7;
+  border-left: 4px solid var(--primary-color);
+  box-shadow: var(--card-shadow);
 }
 
 .topic-name {
   font-weight: 600;
-  color: #2c3e50;
+  color: var(--text-color);
   text-transform: capitalize;
 }
 
 .topic-frequency {
-  background: #e3ebff;
-  color: #4b6cb7;
+  background: var(--primary-bg-light);
+  color: var(--primary-color);
   padding: 0.3rem 0.6rem;
   border-radius: 50px;
   font-size: 0.8rem;
@@ -239,10 +239,11 @@
 }
 
 .question-item {
-  background: #f8f9fa;
+  background: var(--surface-color);
   border-radius: 0.5rem;
   overflow: hidden;
-  border-left: 4px solid #1d976c;
+  border-left: 4px solid var(--primary-color);
+  box-shadow: var(--card-shadow);
 }
 
 .question-header {
@@ -264,12 +265,12 @@
 
 .question-text {
   font-weight: 600;
-  color: #2c3e50;
+  color: var(--text-color);
 }
 
 .question-appearances {
-  background-color: #eb575720;
-  color: #eb5757;
+  background-color: var(--muted-bg-light);
+  color: var(--muted-color);
   padding: 0.2rem 0.6rem;
   border-radius: 50px;
   font-size: 0.75rem;
@@ -279,16 +280,16 @@
 }
 
 .question-toggle-icon {
-  color: #1d976c;
+  color: var(--primary-color);
   font-size: 1rem;
   flex-shrink: 0;
 }
 
 .answer-content {
   padding: 0 1rem 1rem 1rem;
-  color: #34495e;
+  color: var(--text-color);
   line-height: 1.6;
-  border-top: 1px solid #e0e3e7;
+  border-top: 1px solid var(--primary-border-light);
 }
 
 .answer-content p {
@@ -297,7 +298,7 @@
 
 .answer-content h4 {
   margin: 1em 0 0.5em;
-  color: #182848;
+  color: var(--text-color);
 }
 
 .answer-content li {
