@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
+import { ThemeProvider } from './components/ThemeContext';
 
 import Intro from './pages/IntroPage';
 import HomePage from './pages/HomePage';
@@ -18,20 +19,22 @@ function App() {
   }, []);
 
   return (
-    <Router>
-      <Routes>
-        {/* Redirect root to home */}
-        <Route path="/" element={<Navigate to="/home" replace />} />
+    <ThemeProvider>
+      <Router>
+        <Routes>
+          {/* Redirect root to home */}
+          <Route path="/" element={<Navigate to="/home" replace />} />
 
-        <Route path="/home" element={<HomePage />} />
-        <Route path="/study-options" element={<StudyOptionsPage />} />
-        <Route path="/syllabus" element={<SyllabusPage />} />
-        <Route path="/marathon" element={<OneDayMarathon />} />
-        <Route path="/flashcards" element={<FlashCardPage />} />
-        <Route path="/doubtbox" element={<DoubtBoxPage />} />
-        <Route path="/upload" element={<UploadPage />} />
-      </Routes>
-    </Router>
+          <Route path="/home" element={<HomePage />} />
+          <Route path="/study-options" element={<StudyOptionsPage />} />
+          <Route path="/syllabus" element={<SyllabusPage />} />
+          <Route path="/marathon" element={<OneDayMarathon />} />
+          <Route path="/flashcards" element={<FlashCardPage />} />
+          <Route path="/doubtbox" element={<DoubtBoxPage />} />
+          <Route path="/upload" element={<UploadPage />} />
+        </Routes>
+      </Router>
+    </ThemeProvider>
   );
 }
 

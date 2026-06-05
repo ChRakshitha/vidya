@@ -4,12 +4,13 @@
   height: 100vh;
   width: 100vw;
   max-width: 100%;
-  background: linear-gradient(135deg, #f0f4ff 0%, #e8eeff 100%);
+  background: var(--bg-color);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   padding-top: 180px;
   overflow: hidden;
   overflow-x: hidden;
   box-sizing: border-box;
+  transition: all 0.3s ease;
 }
 
 html,
@@ -28,8 +29,9 @@ body {
 /* History Sidebar */
 .history-sidebar {
   width: 300px;
-  background: linear-gradient(180deg, #182848 0%, #1a1a2e 100%);
-  color: white;
+  background: var(--surface-color);
+  border-right: 1px solid var(--primary-border-light);
+  color: var(--text-color);
   display: flex;
   flex-direction: column;
   transition: transform 0.3s ease, opacity 0.3s ease;
@@ -40,7 +42,7 @@ body {
   z-index: 100;
   transform: translateX(-100%);
   opacity: 0;
-  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.2);
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
 }
 
 .history-sidebar.open {
@@ -50,7 +52,7 @@ body {
 
 .history-header {
   padding: 1.25rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--primary-border-light);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -63,7 +65,7 @@ body {
 }
 
 .new-chat-btn {
-  background: linear-gradient(135deg, #4b6cb7 0%, #6b8dd6 100%);
+  background: var(--primary-color);
   color: white;
   border: none;
   padding: 0.5rem 1rem;
@@ -79,7 +81,7 @@ body {
 
 .new-chat-btn:hover {
   transform: scale(1.05);
-  box-shadow: 0 4px 15px rgba(75, 108, 183, 0.4);
+  box-shadow: var(--card-shadow);
 }
 
 .history-list {
@@ -90,7 +92,7 @@ body {
 
 .no-history {
   text-align: center;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--muted-color);
   padding: 2rem;
   font-style: italic;
 }
@@ -107,11 +109,11 @@ body {
 }
 
 .history-item:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--primary-bg-light);
 }
 
 .history-item.active {
-  background: rgba(75, 108, 183, 0.4);
+  background: var(--primary-border-light);
 }
 
 .history-item-content {
@@ -130,14 +132,14 @@ body {
 .history-date {
   display: block;
   font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--muted-color);
   margin-top: 0.25rem;
 }
 
 .delete-btn {
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--muted-color);
   font-size: 1.25rem;
   cursor: pointer;
   padding: 0.25rem 0.5rem;
@@ -146,8 +148,8 @@ body {
 }
 
 .delete-btn:hover {
-  color: #ff6b6b;
-  background: rgba(255, 107, 107, 0.1);
+  color: var(--primary-color);
+  background: var(--primary-bg-light);
 }
 
 /* Main Chat Area */
@@ -163,7 +165,7 @@ body {
   top: 1rem;
   left: 1rem;
   z-index: 50;
-  background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+  background: var(--primary-color);
   color: white;
   border: none;
   padding: 0.6rem 1.2rem;
@@ -180,7 +182,7 @@ body {
 
 .toggle-history-btn:hover {
   transform: scale(1.05);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--card-shadow);
 }
 
 .chat-interface {
@@ -237,22 +239,22 @@ body {
 }
 
 .message-bubble.user {
-  background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+  background: var(--primary-color);
   color: white;
   border-bottom-right-radius: 4px;
-  box-shadow: 0 4px 15px rgba(75, 108, 183, 0.3);
+  box-shadow: var(--card-shadow);
 }
 
 .message-bubble.bot {
-  background: white;
-  color: #1a2b48;
+  background: var(--surface-color);
+  color: var(--text-color);
   border-bottom-left-radius: 4px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 }
 
 .message-time {
   font-size: 0.7rem;
-  color: #8a9bb3;
+  color: var(--muted-color);
   margin-top: 0.4rem;
   padding: 0 0.5rem;
 }
@@ -260,9 +262,9 @@ body {
 /* Copy Button */
 .copy-btn {
   margin-top: 0.75rem;
-  background: #f0f4ff;
-  border: 1px solid #e0e8ff;
-  color: #4b6cb7;
+  background: var(--primary-bg-light);
+  border: 1px solid var(--primary-border-light);
+  color: var(--primary-color);
   padding: 0.35rem 0.75rem;
   border-radius: 15px;
   font-size: 0.75rem;
@@ -274,13 +276,13 @@ body {
 }
 
 .copy-btn:hover {
-  background: #e0e8ff;
+  background: var(--primary-border-light);
 }
 
 .copy-btn.copied {
-  background: #d4edda;
-  border-color: #c3e6cb;
-  color: #155724;
+  background: var(--muted-bg-light);
+  border-color: var(--muted-border-light);
+  color: var(--muted-color);
 }
 
 /* Typing Indicator */
@@ -297,7 +299,7 @@ body {
 .typing-dots span {
   width: 8px;
   height: 8px;
-  background: #4b6cb7;
+  background: var(--primary-color);
   border-radius: 50%;
   animation: typing-bounce 1.4s infinite ease-in-out;
 }
@@ -334,10 +336,10 @@ body {
   display: flex;
   gap: 0.75rem;
   padding: 0.75rem;
-  background: white;
+  background: var(--surface-color);
   border-radius: 50px;
   box-shadow: 0 4px 25px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e8eeff;
+  border: 1px solid var(--primary-border-light);
 }
 
 .chat-input {
@@ -347,15 +349,15 @@ body {
   padding: 0.8rem 1rem;
   font-size: 1rem;
   outline: none;
-  color: #1a2b48;
+  color: var(--text-color);
 }
 
 .chat-input::placeholder {
-  color: #a0aec0;
+  color: var(--muted-color);
 }
 
 .send-button {
-  background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+  background: var(--primary-color);
   color: white;
   border: none;
   padding: 0 1.5rem;
@@ -398,7 +400,7 @@ body {
 
 .message-bubble.bot strong {
   font-weight: 600;
-  color: #182848;
+  color: var(--text-color);
 }
 
 .message-bubble.bot ul {

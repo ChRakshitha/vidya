@@ -5,12 +5,13 @@
   min-height: 100vh;
   width: 100vw;
   max-width: 100%;
-  background: #f0f4f8;
+  background: var(--bg-color);
   font-family: 'Segoe UI', 'Roboto', sans-serif;
   padding: 1rem;
   padding-top: 180px;
   box-sizing: border-box;
   overflow-x: hidden;
+  transition: all 0.3s ease;
 }
 
 .flashcard-content-area {
@@ -26,18 +27,19 @@
 
 /* --- Topic Input Form --- */
 .topic-input-container {
-  background: white;
+  background: var(--surface-color);
   padding: 2.5rem 2rem;
   border-radius: 1.5rem;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--card-shadow);
   text-align: center;
   max-width: 500px;
   width: 90%;
-  border: 1px solid #e5e9f0;
+  border: 1px solid var(--primary-border-light);
+  transition: all 0.3s ease;
 }
 
 .topic-input-container h2 {
-  color: #1a2b48;
+  color: var(--text-color);
   font-size: 1.8rem;
   font-weight: 600;
   margin-top: 0;
@@ -45,18 +47,16 @@
 }
 
 .topic-input-container p {
-  color: #5a6b85;
+  color: var(--muted-color);
   margin-top: 0;
   margin-bottom: 2rem;
 }
 
 /* --- NEW STYLE: For displaying API/validation errors --- */
 .error-message {
-  background-color: #ffebee;
-  /* Light red background */
-  color: #c62828;
-  /* Darker red text */
-  border: 1px solid #ef9a9a;
+  background-color: var(--muted-bg-light);
+  color: var(--muted-color);
+  border: 1px solid var(--muted-border-light);
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
   margin-bottom: 1.5rem;
@@ -80,11 +80,11 @@
 
 .selected-subject {
   padding: 1rem 1.5rem;
-  background: #f8f9fb;
-  border: 2px solid #dde3ea;
+  background: var(--bg-color);
+  border: 2px solid var(--primary-border-light);
   border-radius: 0.75rem;
   font-size: 1rem;
-  color: #2c3e50;
+  color: var(--text-color);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -93,8 +93,8 @@
 }
 
 .selected-subject:hover {
-  border-color: #4b6cb7;
-  background-color: white;
+  border-color: var(--hover-border);
+  background-color: var(--surface-color);
 }
 
 .subject-dropdown {
@@ -104,10 +104,10 @@
   width: 100%;
   max-height: 300px;
   overflow-y: auto;
-  background: white;
-  border: 2px solid #dde3ea;
+  background: var(--surface-color);
+  border: 2px solid var(--primary-border-light);
   border-radius: 0 0 0.75rem 0.75rem;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--card-shadow);
   z-index: 100;
   margin-top: -2px;
 }
@@ -115,7 +115,7 @@
 .subject-option {
   padding: 1rem 1.5rem;
   font-size: 1rem;
-  color: #2c3e50;
+  color: var(--text-color);
   transition: all 0.2s ease;
   display: flex;
   justify-content: space-between;
@@ -123,31 +123,31 @@
 }
 
 .subject-option:hover {
-  background: #f0f4ff;
-  color: #4b6cb7;
+  background: var(--primary-bg-light);
+  color: var(--primary-color);
 }
 
 .topic-input {
   width: 100%;
   padding: 1rem;
   font-size: 1rem;
-  border: 2px solid #dde3ea;
+  border: 2px solid var(--primary-border-light);
   border-radius: 0.75rem;
   box-sizing: border-box;
   transition: all 0.3s;
-  background-color: #f8f9fb;
-  color: black;
+  background-color: var(--bg-color);
+  color: var(--text-color);
 }
 
 .topic-input:focus {
   outline: none;
-  border-color: #4b6cb7;
-  background-color: white;
-  box-shadow: 0 0 0 3px rgba(75, 108, 183, 0.15);
+  border-color: var(--primary-color);
+  background-color: var(--surface-color);
+  box-shadow: 0 0 0 3px var(--primary-bg-light);
 }
 
 .generate-button {
-  background: #4b6cb7;
+  background: var(--primary-color);
   color: white;
   border: none;
   padding: 1rem;
@@ -160,7 +160,7 @@
 
 .generate-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(75, 108, 183, 0.25);
+  box-shadow: var(--card-shadow);
 }
 
 .generate-button:disabled {
@@ -177,14 +177,14 @@
   flex-direction: column;
   align-items: center;
   gap: 1rem;
-  color: #1a2b48;
+  color: var(--text-color);
 }
 
 .loading-spinner {
   width: 50px;
   height: 50px;
-  border: 5px solid #d6e2ff;
-  border-top: 5px solid #1d976c;
+  border: 5px solid var(--primary-bg-light);
+  border-top: 5px solid var(--primary-color);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -212,30 +212,30 @@
 }
 
 .nav-arrow {
-  background: white;
-  border: 1px solid #dde3ea;
+  background: var(--surface-color);
+  border: 1px solid var(--primary-border-light);
   width: 50px;
   height: 50px;
   border-radius: 50%;
   font-size: 1.5rem;
-  color: #4b6cb7;
+  color: var(--primary-color);
   cursor: pointer;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--card-shadow);
   transition: all 0.2s;
   flex-shrink: 0;
 }
 
 .nav-arrow:hover {
-  background-color: #f8f9fb;
+  background-color: var(--primary-bg-light);
   transform: scale(1.1);
 }
 
 .nav-arrow:disabled {
-  color: #b0bec5;
+  color: var(--muted-color);
   cursor: not-allowed;
   opacity: 0.6;
   transform: none;
-  background-color: #f0f4f8;
+  background-color: var(--muted-bg-light);
 }
 
 /* --- Flip Card Styling --- */
@@ -265,10 +265,10 @@
   height: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  background: white;
+  background: var(--surface-color);
   border-radius: 1.25rem;
-  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e5e9f0;
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--primary-border-light);
   padding: 3rem 2.5rem;
   box-sizing: border-box;
   display: flex;
@@ -290,8 +290,8 @@
   position: absolute;
   top: 1.25rem;
   left: 1.25rem;
-  background: #e9eef5;
-  color: #4b6cb7;
+  background: var(--primary-bg-light);
+  color: var(--primary-color);
   padding: 0.4rem 0.9rem;
   border-radius: 50px;
   font-size: 0.8rem;
@@ -302,7 +302,7 @@
 
 .card-content {
   font-size: 1.4rem;
-  color: #1a2b48;
+  color: var(--text-color);
   line-height: 1.5;
   text-align: left;
   width: 100%;
@@ -310,7 +310,7 @@
 
 .show-answer-prompt {
   text-align: center;
-  color: #8a9bb3;
+  color: var(--muted-color);
   font-style: italic;
   font-size: 0.9rem;
   margin-top: 2rem;
@@ -323,7 +323,7 @@
 }
 
 .card-content strong {
-  color: #1d976c;
+  color: var(--primary-color);
   font-weight: 600;
 }
 
@@ -337,7 +337,7 @@
 
 /* --- Card Counter & Action Buttons --- */
 .card-counter {
-  color: #5a6b85;
+  color: var(--muted-color);
   font-weight: 600;
   margin-bottom: 2rem;
 }
@@ -361,17 +361,17 @@
 }
 
 .next-batch-button {
-  background: #4b6cb7;
+  background: var(--primary-color);
   color: white;
-  box-shadow: 0 4px 15px rgba(75, 108, 183, 0.2);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
 .new-topic-button {
-  background: #f0f4f8;
-  color: #1a2b48;
-  border-color: #dde3ea;
+  background: var(--primary-bg-light);
+  color: var(--primary-color);
+  border-color: transparent;
 }
 
 .new-topic-button:hover {
-  background: #e5e9f0;
+  background: var(--bg-color);
 }
